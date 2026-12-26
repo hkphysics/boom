@@ -14,11 +14,8 @@
       character*10, parameter :: endfile = 'endfile'
       integer*4 :: lastprf, nt, ntimex, mone
       integer*4 :: ntype,nw,i,keof
-      write(*,*)'name=',name
-      write (*,907) job,ntime
-      write (16,907) job,ntime
+      write (6,907) job,ntime
 907   format(' entering restrt. job=',a8,5x,'ntime=',i6)
-!      pause
       if(job.eq.b10)  job=name(1:10)
       if(ntime.eq.0)  goto   500
 c     ------------------------------------------------------------------
@@ -35,15 +32,11 @@ c     ------------------------------------------------------------------
       ntime=0
       mone=0
 10    continue
-      read (nt,'(2i10,a)',end=917) ntype,nw,word ! form!!!
-      write(*,'(a)')'ntype,nw,word'
-      write(*,*)ntype,nw,word
+      read (nt,end=917) ntype,nw,word
       if(nw.eq.0 .and. word.eq.endfile)  goto  16
-      read (nt,'(5a)',end=917) job,name,datex,clockx,version ! form
-      write(*,'(a)')'job,name,datex,clockx,version'
-      write(*,*)job,name,datex,clockx,version
+      read (nt,end=917) job,name,datex,clockx,version
       if (ntype .ge. 4) then
-         read(nt,*,end=917) jmax,ngmax, numax ! form!!!
+         read(nt,end=917) jmax,ngmax, numax
       endif
       call  rdpar(nt)
       mone=mone+1

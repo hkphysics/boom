@@ -38,7 +38,7 @@ c========================================================================
 c     chemical potentials in mev
 c========================================================================
 *comdeck const
-      real*8 :: twol, avol, pai2l, contl, planckl, boltzl, c2
+      real*8 :: twol, avol, pai2l, contl, planckl, boltzl, c2 
       save  /const/
       common /const/ twol
      a, avol,pai2l
@@ -56,7 +56,7 @@ c========================================================================
       real*8, parameter :: fmelctr=9.10953d-28 ! mass of the electron
       real*8, parameter :: planck=6.62618d-27 ! planck constant
       real*8, parameter :: grav=6.627259d-8 ! gravitational constant
-      real*8, parameter :: solmas=1.99d33 ! solar mass
+      real*8, parameter :: solmas=1.99d33 ! solar mass 
       real*8, parameter :: solrad=6.96d10 ! solar radius
       real*8, parameter :: tmev=emev/boltz ! temperature of an MeV
       real*8, parameter :: rgas=avo*boltz ! Gas constant
@@ -151,7 +151,7 @@ c see input.srs for defaults and what these variables do
      z,izcor
 c========================================================================
 *comdeck dim
-c Note if you change numaxm, you need to change ntindif in
+c Note if you change numaxm, you need to change ntindif in 
 c comdeck pari
       integer*4, parameter  :: jmaxm=512,ngmaxm=128,numaxm=6
       integer*4, dimension(jmaxm) :: keosn
@@ -182,7 +182,7 @@ c     Gehmeyr convective variable
 c     Joe's convective variables
       real*8, dimension(jmaxm) :: vplusa, vminusa, hplusa, hminusa,
      &     roplusa, rominusa, yeplusa, yeminusa, asyma, smpa, smma,
-     &     vplusb, vminusb, hplusb, hminusb,
+     &     vplusb, vminusb, hplusb, hminusb, 
      &     roplusb, rominusb, yeplusb, yeminusb, asymb, smpb, smmb,
      &     dvpdt, dvmdt, dhpdt, dhmdt, dropdt, dromdt,
      &     dyepdt, dyemdt
@@ -205,11 +205,11 @@ c     Joe's convective variables
      &     ydotnu, ydotpj, abstpj, cscat
       common /dim/ aconv, econv, tconv, yeconv,
      &     roconv, pconv, yconv
-      common /dim/ eturba, eturbb, znut, fluxturb,
+      common /dim/ eturba, eturbb, znut, fluxturb, 
      &     fluxye, fluxts, fluxro, fluxy
       common /dim/ vplusa, vminusa, hplusa, hminusa,
      &     roplusa, rominusa, yeplusa, yeminusa, asyma, smpa, smma,
-     &     vplusb, vminusb, hplusb, hminusb,
+     &     vplusb, vminusb, hplusb, hminusb, 
      &     roplusb, rominusb, yeplusb, yeminusb, asymb, smpb, smmb,
      &     dvpdt, dvmdt, dhpdt, dhmdt, dropdt, dromdt,
      &     dyepdt, dyemdt
@@ -358,7 +358,7 @@ c========================================================================
       real*8 :: vc(lenvc)
 c========================================================================
 *comdeck version
-      version='29.12.2025'
+      version='30.07.93'
 c========================================================================
 *comdeck xnpah
       save  /xnpah/
@@ -388,11 +388,11 @@ c========================================================================
        common /bal/ dentdt, petot, dentdtj(jmaxm), petotj(jmaxm)
        common /bal/ enutotprj(jmaxm), test1(jmaxm), test2(jmaxm)
        common /bal/ test3(jmaxm), test4(jmaxm, ngmaxm, numaxm)
-       common /bal/ test5(jmaxm, ngmaxm, numaxm)
-       common /bal/ test6(jmaxm, ngmaxm, numaxm)
-       common /bal/ test7(jmaxm, ngmaxm, numaxm)
-       common /bal/ test8(jmaxm, ngmaxm, numaxm)
-       common /bal/ test9(jmaxm, ngmaxm, numaxm)
+       common /bal/ test5(jmaxm, ngmaxm, numaxm) 	
+       common /bal/ test6(jmaxm, ngmaxm, numaxm) 	
+       common /bal/ test7(jmaxm, ngmaxm, numaxm) 	
+       common /bal/ test8(jmaxm, ngmaxm, numaxm) 	
+       common /bal/ test9(jmaxm, ngmaxm, numaxm) 	
 c========================================================================
 *comdeck rrttyy
       save   /rrttyy/
@@ -407,11 +407,11 @@ c========================================================================
 c========================================================================
 *comdeck pairscat
 c
-c The anti-neutrino scattering rates are the same as the tau and mu
+c The anti-neutrino scattering rates are the same as the tau and mu 
 c scattering rates to a factor.  To keep the system from calculating
 c The result several times, I store the values in this array.
       save /pairscat/
-      real*8, dimension(jmaxm,ngmaxm,ngmaxm) ::
+      real*8, dimension(jmaxm,ngmaxm,ngmaxm) :: 
      &	      prod0i, abs0i, prod0ii, abs0ii
       common /pairscat/ prod0i, abs0i, prod0ii, abs0ii
 c========================================================================

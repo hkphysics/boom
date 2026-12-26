@@ -404,6 +404,7 @@ libboom.a: $(objs)
 
 install: boom
 	install boom $(bin)
+	rm boom
 
 clean:
 	rm -f $(objs) rashi.o rashi.F boom *.a *~ *.il ifc*
@@ -425,7 +426,7 @@ clean:
 	$(FC) -c $(FFLAGS) $*.F -o $*.o
 	rm $*.F  ## SB commented out for debug
 	echo *.F must be removed here in standard setup
-	
+
 %.o: %.f
 	$(FC) -c $(FFLAGS) $<
 

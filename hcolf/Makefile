@@ -395,7 +395,7 @@ LIBS=-L../lib -lboom
 
 
 boom: libboom.a  colapse.o
-	$(FC) colapse.o  $(LIBS) $(SYSLIBS) -o boomunf
+	$(FC) colapse.o  $(LIBS) $(SYSLIBS) -o boom
 
 libboom.a: $(objs)
 	ar crv libboom.a $(objs)
@@ -403,8 +403,7 @@ libboom.a: $(objs)
 	rm -f libboom.a
 
 install: boom
-	install boomunf $(bin)
-	rm boomunf
+	install boom $(bin)
 
 clean:
 	rm -f $(objs) rashi.o rashi.F boom *.a *~ *.il ifc*
@@ -426,7 +425,7 @@ clean:
 	$(FC) -c $(FFLAGS) $*.F -o $*.o
 	rm $*.F  ## SB commented out for debug
 	echo *.F must be removed here in standard setup
-
+	
 %.o: %.f
 	$(FC) -c $(FFLAGS) $<
 
