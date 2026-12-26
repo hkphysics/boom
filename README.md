@@ -2,6 +2,8 @@
 an open source code for 1D hydrodynamics and neutrino transfer by
 Itamar Lichetenstadt with addtions by Joseph Chen-Yu Wang
 
+Check out my his work on http://hkphysics.substack.com/
+
 ## Physics
 see **Docs**: Thesis by J.C. Wang
 
