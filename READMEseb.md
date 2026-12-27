@@ -36,13 +36,13 @@ edit Makefile.opts to set compiler options
 
 SeB:  
 
-There are prepared Makefile.opts.gf etc.  
+There are prepared makeopts/Makefile.opts.gf etc.  
 
 Almost nothing works in original scripts.  
 
 ### GFORTRAN  
 
-E.g. for gfortran:  Makefile.opts.gf wanted /usr/lib/libg2c.a which was absent.  
+E.g. for gfortran:  makeopts/Makefile.opts.gf wanted /usr/lib/libg2c.a which was absent.  
 One can take it from /opt/sage-4.6.2/local/lib/libg2c.a if sage is installed.  
 It starts working with SYSLIBS= -lgfortran (no libg2c.a is used) but at some  
 point the compilation crashed finding errors in formats.    
@@ -56,7 +56,7 @@ FFLAGS=-fallow-argument-mismatch
 option degrades type mismatch of arguments to warnings,  
 but the executable crashed immediately.
 It is better to correct this mismatch which is done now by SeB.
-Use Makefile.opts.gfstrict as a template for Makefile.opts with gfortran.  
+Use makeopts/Makefile.opts.gfstrict as a template for Makefile.opts with gfortran.  
 
 
 Function exp10() is OK for ifort/ifx but is absent in gfortran.  
@@ -66,17 +66,17 @@ in plot/plshockr.srs
 
 ### INTEL IFORT AND IFX  
 
-Makefile.opts.ifc wants  
+makeopts/Makefile.opts.ifc wants  
 SYSLIBS= -lsvml -lguide -no-ipo -lpthread  
 but  -lguide is deprecated in the newer releases of intel compiler suite,  
 use -liomp5 instead.  
 
-Makefile.opts.ifc13 works with this option  
+makeopts/Makefile.opts.ifc13 works with this option  
 -- tested with ifort version 14.0.2 and version 2021.9.0 .  
 
-Makefile.opts.ifc21 works with ifort 2021.11.1.  
+makeopts/Makefile.opts.ifc21 works with ifort 2021.11.1.  
 
-Now Makefile.opts.ifx works with ifx versions through 2025.3.3 .  
+Now makeopts/Makefile.opts.ifx works with ifx versions through 2025.3.3 .  
 Version 2025.3.0 failed with **unformatted** *.t09 file trying to read more data.  
 A new version of boom is now prepared with **formatted** read/write to *.t09 files.
 The **formatted** output is now the default.    
@@ -84,7 +84,7 @@ The **formatted** output is now the default.
 ## BUILDING EXECUTABLE  
 
 So, e.g., just  
- cp Makefile.opts.ifx Makefile.opts  
+ cp makeopts/Makefile.opts.ifx Makefile.opts  
 then:  
 
 make (to read help)  
@@ -449,11 +449,11 @@ It also runs on x86_64 with Intel Fortran 9, but the cpu timer seems to stop wor
 
 SeB: ifort version 2021.9.0 seems to work OK.  
 
-Makefile.opts.ifc21 works with ifort 2021.11.1  
+makeopts/Makefile.opts.ifc21 works with ifort 2021.11.1
 
 ifort and icc are both **depricated** by Intel.  
 
-Makefile.opts.ifx24 and Makefile.opts.ifx are equivalent, they differ  
+makeopts/Makefile.opts.ifx24 and makeopts/Makefile.opts.ifx are equivalent, they differ  
 only in comments.  
 
 Both are OK for recent ifx compilers  
@@ -463,7 +463,7 @@ Both are OK for recent ifx compilers
 
 ### Notes on SeB corrections  
 
-Use Makefile.opts.gf7 for gfortran 7.5 and Makefile.opts.gf{strict} for newer versions of gfortran.  
+Use makeopts/Makefile.opts.gf7 for gfortran 7.5 and makeopts/Makefile.opts.gf{strict} for newer versions of gfortran.  
 
 After SeB corrected the code, the warnings on mismatch of actual and formal  
 parameters disappeared, and it works, but there is a dangerous place: 

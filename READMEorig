@@ -9,6 +9,7 @@ QUICKSTART
 
 cd <rootdir>
 edit Makefile.opts to set compiler options
+(prepared templates are in makeopts/, e.g.  cp makeopts/Makefile.opts.ifx Makefile.opts)
 make 
 edit bin/runboom to set rootdir
 cd bin
