@@ -3,7 +3,6 @@
 *call implic
 *call vc
       character*10 word
-c      character(*) word
       if(lngplt.le.0)  return
       ncolm=lenvc/np
       lngbuf=ncolm*np
@@ -28,8 +27,8 @@ c     fill  vc
       ntype=2
       nw=lnbuf
       word='plot'
-      write  (nt)  ntype,nw,word
-      write  (nt)  (vc(i),i=1,lnbuf)
+      write  (nt,*)  ntype,nw,word ! form!!!
+      write  (nt,*)  (vc(i),i=1,lnbuf) ! form!!!
 100   continue
       print *,' bfotpl writes ',nbufpl,'  records'
       return

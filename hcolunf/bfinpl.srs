@@ -3,6 +3,7 @@
 *call implic
 *call vc
       character*10 word
+c      character(*) word
       if(lngplt.le.0)  return
       ncolm=lenvc/np
       lngbuf=ncolm*np
@@ -21,10 +22,8 @@
       ntype=2
       nw=lnbuf
       word='plot'
-      write(*,*)'bfinpl nt=',nt
-!      read(*,*) ! pause
-      read  (nt,*,end=10000) ntype,nw,word ! form!!!
-      read  (nt,*,end=10000)  (vc(i),i=1,lnbuf) ! form!!!
+      read  (nt,end=10000) ntype,nw,word
+      read  (nt,end=10000)  (vc(i),i=1,lnbuf)
 c     write  on  ntplot
       do  20  m=1,ncol
       i1=1+(m-1)*np
