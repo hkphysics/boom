@@ -11,16 +11,18 @@ matplotlib figures instead of `mongo`/supermongo directives.
 | `plot/plotr.srs` | `plotr.py` | log-r mass-shell trajectories + shock/gain radius vs time (`<model>_traj.png`) |
 | `plot/plotenu.srs` | `plotenu.py` | neutrino mean energy or luminosity vs time (`<model>_enu.png`) |
 | `plot/plshockr.srs` | `plshockr.py` | shock/gain radius vs time only (`<model>_shockr.png`) |
+| `plot/plotro.f` | `plotro.py` | log-density profiles vs mass, all snapshots (`<model>_ro.png`) |
+| `plot/plotro2.f` | `plotro2.py` | zoomed density profiles, growing line weight (`<model>_ro2.png`) |
 
 `boomplot.py` is the shared module: it parses the `*.t15` (full zone
-profiles, written by `hcol/wrtprof.srs`) and `*.t12` (flow-line summaries,
-written by `hcol/rashi.srs`) files in the exact formats the original Fortran
-readers (`plot/plcommon.srs`, since removed) expected, and holds the physical constants from
+profiles, written by `hcol/wrtprof.srs`), `*.t12` (flow-line summaries,
+written by `hcol/rashi.srs`) and `*.t13` (density snapshots, written by
+`hcol/wrtro.srs`) files in the exact formats the original Fortran readers
+(`plot/plcommon.srs`, `plot/plotro.f`, `plotro2.f`, all since removed) expected,
+and holds the physical constants from
 `hcol/comdecks` (`solmas`, `rgas`, `tmev`, `szero`, ...).
 
-Not ported: `plot/plrates.srs` (calls the Fortran EOS library directly) and
-the legacy `plot/plotro.f` / `plotro2.f` (superseded by `plotr`, not built
-by the Makefile).
+Not ported: `plot/plrates.srs` (calls the Fortran EOS library directly).
 
 ## Dependencies
 
@@ -53,6 +55,10 @@ python3 -m pip install --user --break-system-packages numpy matplotlib
 
 # shock/gain radius only, in units of 1e5 cm
 ./pyplot/plshockr.py outputs/tau3c.t12
+
+# density profiles vs mass: full range (plotro) or zoom 1.1-1.3 (plotro2)
+./pyplot/plotro.py tau3c
+./pyplot/plotro2.py tau3c --xlim 1.0 1.4 --ylim 6 10
 ```
 
 Model names resolve against `outputs/` (e.g. `tau3c` → `outputs/tau3c.t15`);
@@ -77,3 +83,17 @@ saved as PNG in the current directory.
   `plotr`/`plshockr` accept `--ylim` to reproduce the original fixed ranges.
 - `--tbounce` (default 0, as the originals hardcode) lets you plot time
   relative to bounce.
+- `plotro`/`plotro2` read the mass grid and every profile with the fixed
+  `np = jmax-1` of the header, like the Fortran originals.  On adaptively
+  meshed runs the profile length changes between snapshots
+  (`hcol/adaptlag.srs`), so the port takes each block's length from the
+  file and plots only the part covered by the first stage's mass grid;
+  the originals would misread such files.
+- the `plotro` originals redirect their console output into `<name>.out`
+  by opening unit 6; the ports print progress to stdout.
+- the right-hand date label of `plotro`/`plotro2` uses the header date
+  field, falling back to the version field when the date field is blank
+  (as some runs write it).
+- `plotro2`'s mongo line-weight ramp (`setlweight`, +0.2 per snapshot) is
+  mapped to matplotlib line widths, capped at 3 so long runs do not draw
+  absurdly heavy curves.

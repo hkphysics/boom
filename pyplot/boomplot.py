@@ -5,9 +5,9 @@ plotenu.srs, plshockr.srs) emitted "mongo"/supermongo plot directives into
 plot.out / *.datsm; they have been removed from plot/.  These replacements
 read the same BOOM output files and draw figures with matplotlib instead.
 
-BOOM output file formats (written by hcol/wrthead.srs, hcol/wrtprof.srs and
-hcol/rashi.srs; the removed plot/plcommon.srs readers parsed them as
-documented below):
+BOOM output file formats (written by hcol/wrthead.srs, hcol/wrtprof.srs,
+hcol/rashi.srs and hcol/wrtro.srs; the removed plot/plcommon.srs and
+plot/plotro*.f readers parsed them as documented below):
 
   *.t15  one block per snapshot (unit 15, wrtprof):
          zzzzzzzzzz...
@@ -29,6 +29,15 @@ documented below):
          rrrrrrrrrr...
          rlog line:   rlog[0] = time, rlog[1:] = log10(radius / cm)
          fmass line:  jmax values in grams
+
+  *.t13  density snapshots (unit 13, wrtro.srs), read by the removed
+         plot/plotro.f and plot/plotro2.f:
+         one 10xa10 header line (built by hcol/input.srs), then the mass
+         grid fmass(2..jmax) of the first stage, then repeated blocks of
+         a time value and the density profile roa(2..jmax), written with
+         format (' ',1p5e12.2).  With adaptive meshing (hcol/adaptlag.srs)
+         the profile length changes between snapshots, so it is taken from
+         the file, not from the header; fmass only covers the first mesh.
 
 Constants mirror hcol/comdecks.
 """
@@ -101,6 +110,17 @@ class Flow12:
     fmass: np.ndarray = field(default_factory=lambda: np.array([]))
 
 
+@dataclass
+class Rho13:
+    """One t13 snapshot: time (s) and density profile roa(2..jmax).
+
+    The profile length (jmax-1) changes between snapshots on adaptively
+    meshed runs, so each snapshot carries its own array.
+    """
+    time: float
+    ro: np.ndarray
+
+
 def _clean(line: str) -> str:
     return line.replace("\x00", "").strip()
 
@@ -168,6 +188,87 @@ def parse_t12(path: str) -> list[Flow12]:
     except OSError as exc:
         print(f"warning: cannot open {path}: {exc}", file=sys.stderr)
     return snaps
+
+
+def parse_t13(path: str) -> tuple[dict | None, np.ndarray, list[Rho13]]:
+    """Read a *.t13 density-snapshot file (written by hcol/wrtro.srs).
+
+    Returns (header_info or None, fmass, snapshots).  Layout: one 10xa10
+    header line, then the mass grid fmass(2..jmax) of the first stage,
+    then repeated blocks of a time value followed by a density profile
+    roa(2..jmax).
+
+    Records use format (' ',1p5e12.2): five values per record, the last
+    record of an array holding the 1-4 leftover values, and a time value
+    in a record of its own.  The mesh is adaptive (hcol/adaptlag.srs), so
+    the profile length varies between snapshots and is read from the file
+    rather than from the header; fmass covers only the first stage's mesh.
+
+    Record boundaries decide the block structure: after five-value
+    records, a 1-4 value record is the profile's ragged tail; a lone
+    one-value record followed by another one-value record is that tail
+    (the next record is the following block's time), while a one-value
+    record followed by a five-value record is a time value (the profile
+    length was divisible by five).
+    """
+    header = None
+    snaps: list[Rho13] = []
+    fmass = np.array([])
+    try:
+        with open(path, errors="replace") as fh:
+            # the header keeps its raw 10a10 column layout: _parse_header15
+            # strips the NUL padding itself, so do not pre-clean the line
+            first = fh.readline()
+            if not first.strip():
+                return None, fmass, snaps
+            header = _parse_header15(first)
+            recs = [r for r in (_clean(ln).split() for ln in fh) if r]
+    except OSError as exc:
+        print(f"warning: cannot open {path}: {exc}", file=sys.stderr)
+        return None, fmass, snaps
+
+    # mass grid of the first stage: jmax-1 values, five per record
+    npz = (header.get("jmax") or 0) - 1
+    vals: list[float] = []
+    i = 0
+    try:
+        while i < len(recs) and len(vals) < npz:
+            vals.extend(map(float, recs[i]))
+            i += 1
+        fmass = np.array(vals[:npz])
+
+        while i < len(recs):
+            if len(recs[i]) != 1:
+                print(f"warning: {path}: record with {len(recs[i])} values "
+                      f"where a time was expected - stopping")
+                break
+            t = float(recs[i][0])
+            i += 1
+            vals = []
+            while i < len(recs):
+                c = len(recs[i])
+                if c == 5:
+                    vals.extend(map(float, recs[i]))
+                    i += 1
+                elif 2 <= c <= 4:
+                    vals.extend(map(float, recs[i]))   # ragged tail record
+                    i += 1
+                    break
+                elif c == 1:
+                    if i + 1 < len(recs) and len(recs[i + 1]) == 1:
+                        vals.extend(map(float, recs[i]))   # tail of one value
+                        i += 1
+                        break
+                    break                               # next block's time
+                else:
+                    break
+            if len(vals) >= 5:
+                snaps.append(Rho13(t, np.array(vals)))
+            # a ragged block truncated by the end of the file is dropped
+    except ValueError:
+        print(f"warning: {path}: non-numeric record inside a snapshot - "
+              f"stopping")
+    return header, fmass, snaps
 
 
 def parse_t15(path: str) -> tuple[dict | None, list[Profile15]]:

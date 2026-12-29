@@ -7,10 +7,10 @@ bin=../bin
 include ../Makefile.opts
 LIBS=-L../lib -lboom
 
-# The plot tools (plotr, plframe, plsnaps, plotenu, plshockr) were ported
-# to Python in pyplot/ and their Fortran sources were removed.
-# Only plrates remains (it calls the Fortran EOS library directly and has
-# no Python port).
+# The plot tools (plotr, plframe, plsnaps, plotenu, plshockr, plotro,
+# plotro2) were ported to Python in pyplot/ and their Fortran sources were
+# removed.  Only plrates remains (it calls the Fortran EOS library directly
+# and has no Python port).
 
 all: plrates
 

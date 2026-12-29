@@ -285,11 +285,16 @@ Snapshots from a *.t15 file:
 -- time evolution of one variable between two times in msec -> tau3c_snaps.png
 -- y variables: e ro s snu stot t v ye ynu z r gama c p lume1 zones
 
+Density profiles from a *.t13 file:
+
+ ./pyplot/plotro.py tau3c                       # log-density profiles vs mass, all snapshots -> tau3c_ro.png
+ ./pyplot/plotro2.py tau3c                      # zoom on 1.1-1.3 solar masses, growing line weight -> tau3c_ro2.png
+
 See pyplot/README.md for the full option list.
 
-The Fortran/SRS plotting sources (plotr, plframe, plsnaps, plotenu, plshockr
-and plcommon) have been removed from plot/.  It keeps only plrates.srs (rate
-plots, no Python port), the legacy plotro.f/plotro2.f programs and the .sm
+The Fortran/SRS plotting sources (plotr, plframe, plsnaps, plotenu, plshockr,
+plotro, plotro2 and plcommon) have been removed from plot/.  It keeps only
+plrates.srs (rate plots, no Python port) and the .sm
 macro decks (TpMr.sm, entropMr.sm, plotr.sm) for reference.
 
 ## sample set of plotting commands for test3nrdet run: 
@@ -436,7 +441,7 @@ the Python driver `bin/runboom.py`; the compiler option templates were moved
 to `makeopts/`; the old **unformatted** version of the code was removed
 (formatted *.t09 is now the only I/O mode); and legacy files (the old run
 drivers, `unf.mak`, `READMEorig`, the MPP variants) were moved to `old/`.
-The `pyplot/` directory holds the Python (matplotlib) plotting tools; they replaced the Fortran `plot/` tools, whose sources were then removed (only `plrates.srs`, the legacy `plotro.f`/`plotro2.f` and the `.sm` macro decks remain in `plot/` for reference).
+The `pyplot/` directory holds the Python (matplotlib) plotting tools; they replaced the Fortran `plot/` tools, whose sources were then removed (only `plrates.srs` and the `.sm` macro decks remain in `plot/` for reference).
 
 ## To Do / Current work
 
