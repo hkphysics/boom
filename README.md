@@ -36,7 +36,7 @@ Author's e-mail joe@confucius.gnacademy.org
 ## QUICKSTART  
 
 cd <rootdir> for boom  
-edit Makefile.opts to set compiler options  
+copy a template from makeopts/ to Makefile.opts and edit it to set compiler options  
 
 SeB:  
 
@@ -95,25 +95,19 @@ make (to read help)
 make clean  
 make boom  
   
-copy bin/runboom.sample to bin/runboom:  
- cp bin/runboom.sample bin/runboom  
-edit bin/runboom to set the actual <rootdir> for boom in the line, e.g., I use  
-  
-my($rootdir) = "/home/seb/prg/boom";  
-or  
-my($rootdir) = "/home/seb/prg/gitWork/boom";  
+The run driver is bin/runboom.py (Python 3). It finds the repository root  
+automatically -- the parent directory of bin/, or $BOOM_ROOT, or --rootdir PATH --  
+so no per-user editing is needed.  
 
-NB. bin/runboom.sample redirects stdout to the file $outdir/$model.t06. 
+NB. bin/runboom.py tees the run output (stdout+stderr) to the file $outdir/$model.t06. 
 Explore *.t06 text for important messages and diagnostics.  
 I add my messages with '**NB**' mark.  
 
 This will build boom with formatted *.t09.  
 
-If you want to use old unformatted version do  
-  
- make -f unf.mak clean  
- make -f unf.mak boom  
-  
+The old **unformatted** version has been removed from the repository: formatted  
+*.t09 is now the only I/O mode. Legacy files (the old Perl runboom.sample,  
+unf.mak, the MPP variants, READMEorig) are kept in old/ for reference.  
 ## Boom parameters  
 
 Boom parameters (given in *.srs files like input.srs):  
@@ -173,18 +167,13 @@ etc. until
 
 ./bin/boom datainp/test3nr.5  
 
-***Change boom to boomunf here for unformatted t09 version.***  
+To run the same with the Python driver runboom.py:
 
-To run the same with the perl script runboom:
-
-cd bin  
-
-./runboom test3nr 1 5  (OK in gfortran and in ifx)
+./bin/runboom.py test3nr 1 5  (OK in gfortran and in ifx)
 
 will run test3nr models, which are good for fast tests.  
-This produces a formatted version of *.t09 output.  
-
-***Change runboom to runboomunf here for unformatted t09 version.***  
+This produces the formatted *.t09 output and archives each stage's outputs  
+as outputs/<model>.t<NN>.<stage>.<sub>.bz2.  
 
 
 For debug (if compiled with -g option)  
@@ -200,27 +189,30 @@ or
 ...  
 etc.  
 
-For other models in bin/ directory  
+For other models in datainp/ directory  
 
-./runboom <model name> 1 5  
+./bin/runboom.py <model name> 1 5  
 
 1 here is the first stage, 5 is the final stage  
-./runboom <model name> 5  
-will do the same  
+./bin/runboom.py <model name> 5  
+will do the same (start stage defaults to 1)  
 
-Probably,  
+Also  
 
-./runboom <model name> 5 10  
+./bin/runboom.py <model name> 5 10  
 
-will begin from stage 5 and continue to stage 10 (this must be checked).  
+will begin from stage 5 and continue to stage 10.  
+
+Options: --rootdir PATH (repository root; default: parent of bin/ or $BOOM_ROOT),  
+--maxrun N (maximum number of boom invocations, default 50).  
 
 E.g.  
 
-./runboom test3 1 2  
+./bin/runboom.py test3 1 2  
 -- a quick initial test (crashes in gfortran, OK in ifx)  
 
 
-See the file datainp/README for model names.  
+See datainp/README.md for model names.  
 
 tau3 is the most realistic model.    
 
@@ -527,13 +519,14 @@ central density was 2.8 x 10^4 grams/cm^3.
 
 
 ## Physics
-see **Docs**: Thesis by J.C. Wang
+see **docs/**: Thesis by J.C. Wang (`docs/DissWang9937155.pdf`)
 
 ## Code description 
-very little is given in html files in **Docs**
+very little is given in the html files in **docs/** (BoomCodeBugs.html,
+BoomCodeParameters.html, BoomCodePhysics.html, BoomCodeTests.html)
 
 ## Running the code
-see **READMEseb.md**
+see the **QUICKSTART**, **BUILDING EXECUTABLE** and **TO RUN** sections above
 
 ## History
 
@@ -571,8 +564,15 @@ compiliers and added documentation and fixes and moved the code to his
 github site.
 
 In late 2026, Dr. Wang began some active work on the code as part of
-his work on applying AI to scientific code.  Seethe hkphysics
+his work on applying AI to scientific code.  See the hkphysics
 repository on github.
+
+In 2026 the repository was reorganized: the Perl run driver was replaced by
+the Python driver `bin/runboom.py`; the compiler option templates were moved
+to `makeopts/`; the old **unformatted** version of the code was removed
+(formatted *.t09 is now the only I/O mode); and legacy files (the old run
+drivers, `unf.mak`, `READMEorig`, the MPP variants) were moved to `old/`.
+The `pyplot/` directory holds Python (matplotlib) ports of the `plot/` tools.
 
 ## To Do / Current work
 

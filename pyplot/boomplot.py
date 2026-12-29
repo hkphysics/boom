@@ -35,6 +35,7 @@ Constants mirror hcol/comdecks.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -117,37 +118,54 @@ def _floats(line: str) -> np.ndarray:
     return np.array(line.split(), dtype=float)
 
 
+def _read_array(it, n: int) -> np.ndarray:
+    """Read exactly n floats from the line iterator, spanning lines.
+
+    Mirrors a Fortran free-format read of an array: values continue on the
+    next record when a line holds fewer than n.  A file that ends mid-array
+    raises StopIteration, which the caller's loop turns into a clean stop.
+    """
+    vals: list[float] = []
+    while len(vals) < n:
+        vals.extend(_floats(next(it)))
+    return np.array(vals[:n])
+
+
 def parse_t12(path: str) -> list[Flow12]:
     """Read all snapshots of a *.t12 flow-line file."""
     snaps: list[Flow12] = []
-    with open(path, "r", errors="replace") as f:
-        it = iter(_clean(ln) for ln in f)
-        it = (ln for ln in it if ln)
-        while True:
-            try:
-                marker = next(it)
-                if not marker.startswith("zzzz"):
-                    break  # truncated tail or unexpected content
-                entry = parse_entry(next(it))
-                lum = []
-                while True:
+    try:
+        with open(path, errors="replace") as fh:
+            it = iter(_clean(ln) for ln in fh)
+            it = (ln for ln in it if ln)
+            while True:
+                try:
                     marker = next(it)
-                    if marker.startswith("rrrr"):
-                        break
-                    if marker.startswith("nnnn"):
-                        v = next(it).split()
-                        lum.append((float(v[0]), float(v[1]),
-                                    float(v[2]), int(v[3])))
-                rlog = _floats(next(it))
-                fmass = _floats(next(it))
-                if rlog.size != entry.jmax or fmass.size != entry.jmax:
-                    print(f"warning: {path}: truncated snapshot at "
-                          f"ntime={entry.ntime} (jmax={entry.jmax}, "
-                          f"got {rlog.size}/{fmass.size}) - stopping")
+                    if not marker.startswith("zzzz"):
+                        break  # truncated tail or unexpected content
+                    entry = parse_entry(next(it))
+                    lum = []
+                    while True:
+                        marker = next(it)
+                        if marker.startswith("rrrr"):
+                            break
+                        if marker.startswith("nnnn"):
+                            v = next(it).split()
+                            lum.append((float(v[0]), float(v[1]),
+                                        float(v[2]), int(v[3])))
+                    # rin and fmassin are written 3 values per line (free
+                    # format), so gather exactly jmax values across lines.
+                    rlog = _read_array(it, entry.jmax)
+                    fmass = _read_array(it, entry.jmax)
+                    snaps.append(Flow12(entry, lum, rlog, fmass))
+                except StopIteration:
                     break
-                snaps.append(Flow12(entry, lum, rlog, fmass))
-            except StopIteration:
-                break
+                except ValueError:
+                    print(f"warning: {path}: non-numeric record inside a "
+                          f"snapshot - stopping")
+                    break
+    except OSError as exc:
+        print(f"warning: cannot open {path}: {exc}", file=sys.stderr)
     return snaps
 
 
@@ -160,38 +178,42 @@ def parse_t15(path: str) -> tuple[dict | None, list[Profile15]]:
     """
     header = None
     snaps: list[Profile15] = []
-    with open(path, "r", errors="replace") as f:
-        first = f.readline()
-        if first and not _clean(first).startswith("zzzz"):
-            header = _parse_header15(first)
-        it = iter(_clean(ln) for ln in f)
-        it = (ln for ln in it if ln)
-        while True:
-            try:
-                marker = next(it)
-                if not marker.startswith("zzzz"):
+    try:
+        with open(path, errors="replace") as fh:
+            first = fh.readline()
+            if first and not _clean(first).startswith("zzzz"):
+                header = _parse_header15(first)
+            it = iter(_clean(ln) for ln in fh)
+            it = (ln for ln in it if ln)
+            while True:
+                try:
+                    marker = next(it)
+                    if not marker.startswith("zzzz"):
+                        break
+                    entry = parse_entry(next(it))
+                    # Profile and flux arrays are written list-directed; the
+                    # record length decides how many values share a line, so
+                    # gather exactly jmax values across lines.
+                    arrays: dict[str, np.ndarray] = {}
+                    for name in T15_ARRAYS:
+                        arrays[name] = _read_array(it, entry.jmax)
+                    flumn: list[np.ndarray] = []
+                    flume: list[np.ndarray] = []
+                    for _ in range(entry.numax):
+                        next(it)  # nnn marker
+                        flumn.append(_read_array(it, entry.jmax))
+                        flume.append(_read_array(it, entry.jmax))
+                        for _ in range(3):  # emise1, abse1, fnete1
+                            _read_array(it, entry.jmax)
+                    snaps.append(Profile15(entry, arrays, flumn, flume))
+                except StopIteration:
                     break
-                entry = parse_entry(next(it))
-                arrays: dict[str, np.ndarray] = {}
-                for name in T15_ARRAYS:
-                    arrays[name] = _floats(next(it))
-                flumn: list[np.ndarray] = []
-                flume: list[np.ndarray] = []
-                for _ in range(entry.numax):
-                    next(it)  # nnn marker
-                    flumn.append(_floats(next(it)))
-                    flume.append(_floats(next(it)))
-                    next(it), next(it), next(it)  # emise1, abse1, fnete1
-                bad = [n for n, a in arrays.items() if a.size != entry.jmax]
-                bad += [f"flumn{i}" for i, a in enumerate(flumn)
-                        if a.size != entry.jmax]
-                if bad:
-                    print(f"warning: {path}: truncated snapshot at "
-                          f"ntime={entry.ntime} (bad: {bad[:3]}) - stopping")
+                except ValueError:
+                    print(f"warning: {path}: non-numeric record inside a "
+                          f"snapshot - stopping")
                     break
-                snaps.append(Profile15(entry, arrays, flumn, flume))
-            except StopIteration:
-                break
+    except OSError as exc:
+        print(f"warning: cannot open {path}: {exc}", file=sys.stderr)
     return header, snaps
 
 
