@@ -5,7 +5,7 @@ matplotlib figures instead of `mongo`/supermongo directives.
 
 | Original | Python port | Output |
 |---|---|---|
-| `bin/runboom` (Perl) | `runboom.py` | runs `bin/boom` per stage, archives `outputs/<model>.t<NN>.<stage>.<sub>.bz2` |
+| `bin/runboom` (Perl, removed) | `bin/runboom.py` | runs `bin/boom` per stage, archives `outputs/<model>.t<NN>.<stage>.<sub>.bz2` |
 | `plot/plframe.srs` | `plframe.py` | snapshot of several variables at one time (`<model>_frame.png`) |
 | `plot/plsnaps.srs` | `plsnaps.py` | time evolution of one variable (`<model>_snaps.png`) |
 | `plot/plotr.srs` | `plotr.py` | log-r mass-shell trajectories + shock/gain radius vs time (`<model>_traj.png`) |
@@ -14,8 +14,8 @@ matplotlib figures instead of `mongo`/supermongo directives.
 
 `boomplot.py` is the shared module: it parses the `*.t15` (full zone
 profiles, written by `hcol/wrtprof.srs`) and `*.t12` (flow-line summaries,
-written by `hcol/rashi.srs`) files in the exact formats the Fortran
-`plot/plcommon.srs` readers expect, and holds the physical constants from
+written by `hcol/rashi.srs`) files in the exact formats the original Fortran
+readers (`plot/plcommon.srs`, since removed) expected, and holds the physical constants from
 `hcol/comdecks` (`solmas`, `rgas`, `tmev`, `szero`, ...).
 
 Not ported: `plot/plrates.srs` (calls the Fortran EOS library directly) and
@@ -33,8 +33,8 @@ python3 -m pip install --user --break-system-packages numpy matplotlib
 
 ```sh
 # run a model through stages 1..5 (same semantics as bin/runboom)
-./pyplot/runboom.py tau3c 1 5
-./pyplot/runboom.py tau3c 1 5 --rootdir /mnt/shared/boom --maxrun 50
+./bin/runboom.py tau3c 1 5
+./bin/runboom.py tau3c 1 5 --rootdir /mnt/shared/boom --maxrun 50
 
 # snapshot plot at t=200 ms vs mass
 ./pyplot/plframe.py tau3c --time 200 --xvar m --vars e ro s t v ye

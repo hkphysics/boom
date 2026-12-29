@@ -10,17 +10,8 @@
 /bin/boomunf
 /bin/prefort
 /bin/tableeos
-/bin/plframe
-/bin/plotenu
-/bin/plotr
-/bin/plshockr
-/bin/plsnaps
 /prefort/prefort
-/plot/plframe
-/plot/plotenu
-/plot/plotr
-/plot/plshockr
-/plot/plsnaps
+/plot/plrates
 /eos_files/tableeos
 
 # Local configuration (copy from makeopts/Makefile.opts.* and edit; see README)

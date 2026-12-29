@@ -1,12 +1,13 @@
 """Shared helpers for the Python ports of the BOOM post-processing tools.
 
-The Fortran originals live in plot/ (plcommon.srs, plframe.srs, plsnaps.srs,
-plotr.srs, plotenu.srs, plshockr.srs) and emit "mongo"/supermongo plot
-directives into plot.out / *.datsm.  These replacements read the same BOOM
-output files and draw figures with matplotlib instead.
+The Fortran originals (plcommon.srs, plframe.srs, plsnaps.srs, plotr.srs,
+plotenu.srs, plshockr.srs) emitted "mongo"/supermongo plot directives into
+plot.out / *.datsm; they have been removed from plot/.  These replacements
+read the same BOOM output files and draw figures with matplotlib instead.
 
 BOOM output file formats (written by hcol/wrthead.srs, hcol/wrtprof.srs and
-hcol/rashi.srs; consumed by plot/plcommon.srs:readentry / readheader):
+hcol/rashi.srs; the removed plot/plcommon.srs readers parsed them as
+documented below):
 
   *.t15  one block per snapshot (unit 15, wrtprof):
          zzzzzzzzzz...
@@ -218,7 +219,7 @@ def parse_t15(path: str) -> tuple[dict | None, list[Profile15]]:
 
 
 def _parse_header15(raw: str) -> dict:
-    """Parse the 10xa10 header line exactly as plcommon readheader does."""
+    """Parse the 10xa10 header line exactly as the original plcommon readheader did."""
     fields = [raw[i * 10:(i + 1) * 10].replace("\x00", "").strip()
               for i in range(10)]
 

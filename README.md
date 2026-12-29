@@ -64,9 +64,9 @@ Use makeopts/Makefile.opts.gfstrict as a template for Makefile.opts with gfortra
 
 
 Function exp10() is OK for ifort/ifx but is absent in gfortran.  
-So, it is defined as  
-  exp10(x) = 1d1**x  
-in plot/plshockr.srs  
+The old workaround (exp10(x) = 1d1**x) lived in plot/plshockr.srs, which has been
+removed together with the Fortran plotting tools;  the Python tools in
+pyplot/ have no such dependency.  
 
 ### INTEL IFORT AND IFX  
 
@@ -220,20 +220,18 @@ Files like tau3.1 contain namelist &cor with main control parameters.
 
 tau3det (with extensions 1 through 4) is introduced by SeB for details on  
 strange outputs of tau3 after bounce (works with ifx, but gfort gives long lines 
-in files *t12 with free format, so plotr does not -- **TODO** fix format for t12 output).  
+in files *t12 with free format, so the pyplot t12 readers choke on them -- **TODO** fix format for t12 output).  
 
   
 ## GETTING DATA OUT  
 
-cd plot  
-
 The data are saved in a number of files with extensions:  
 
 t06 t09 (?) t10 dump files   
-t12 ntplot - flow lines for plotr, plshockr and plotenu routines  
+t12 ntplot - flow lines read by pyplot/plotr.py, pyplot/plshockr.py and pyplot/plotenu.py  
 t13 ro-snaps  
-t15 profiles snap  
-t17 may be used instead of plot.out in plframe and plsnaps  
+t15 profiles snap - full zone profiles read by pyplot/plframe.py and pyplot/plsnaps.py  
+t17 may be used instead of plot.out in plframe and plsnaps (the pyplot tools read *.t15)  
 t25 full group y and fluxes  
 t35 a profile for Alexei(?) hydro variables+concentrations  
 t45 a profile for convective energies and fluxes  
@@ -244,196 +242,62 @@ ntime= 38000  time= 254.119 msec.  dt=     0.784 musec.
 
 so use, e.g.  
 
- tail -f tau3.t77  
+ tail -f outputs/tau3c.t77  
 
-to monitor your run if you have the model tau3 from directory plot/ :
+to monitor your run.
 
- ./plotr ../outputs/tau3.t12 2 > tau3.t12.pl  
-or for test3nr model    
- ./plotr ../outputs/test3nr.t12 2 > test3nr.t12.pl  
-or  
- ./plotr ../outputs/test3det.t12 2 > test3det.t12.pl  
--- produces a set of r(t) plots with a step in the second arg (here 2).
 File *.t12 contains in array rin not r directly but lg r(m) where r is in cm, 
 and m the Lagrangean mass -- the next entry is fmassin in grams.
 The 1st element of array rin keeps the physical time of run in seconds.
 Files rin and fmassin are output from subroutine rashi.   
 The log10 of radii are prepared in rashi from array ra.
 The file like test3nr.t12 contains too many profiles of physical quantities,  
-so the step allows to rarefy the output and to get good plots.  
+so the dilution factor below allows to rarefy the output and to get good plots.  
 
-One may omit the second argument:  
-  
- ./plotr ../outputs/tau3.t12 > tau3.t12.pl  
-or  
- ./plotr ../outputs/test3nr.t12 > test3nr.t12.pl  
- ./plotr ../outputs/test3det.t12 > test3det.t12.pl  
--- if the second argument is omitted, then the default is step=10  
+## PLOTTING
 
-tau3.t12.pl or test3nr.t12.pl, etc., can be plotted  
-with ploticus (http://ploticus.sourceforge.net/):  
+All plotting tools live in pyplot/ and write matplotlib PNG figures directly
+-- no intermediate plot directives, no ploticus.  Model names resolve against
+outputs/ (tau3c -> outputs/tau3c.t15 or .t12); full paths work too.  Add
+--show to display interactively instead of saving, --out NAME to choose the
+file name, and --tbounce T to plot time relative to bounce.
 
- ploticus tau3.t12.pl (or pl tau3.t12.pl, if alias pl is defined)  
- ploticus test3nr.t12.pl  
- ploticus test3det.t12.pl  
+Trajectories, shock and gain radii from a *.t12 file:
 
-For output like qq.pl one can produce a png file with:  
- ploticus -f qq.pl -o qq.png -png  
+ ./pyplot/plotr.py outputs/tau3c.t12               # log-r mass shells + shock/gain radius -> tau3c_traj.png
+ ./pyplot/plotr.py outputs/tau3c.t12 --dilul 15    # every 15th mass shell (default 10, as the original's step)
+ ./pyplot/plotr.py outputs/tau3c.t12 --ylim 5 9    # the original's fixed y range
 
- ploticus -f tau3.t12.pl -o tau3.t12.png -png  
-gives tau3.t12.png  
+ ./pyplot/plshockr.py outputs/tau3c.t12            # shock/gain radius vs time only -> tau3c_shockr.png
 
+Neutrino output from a *.t12 file:
 
--- see man ploticus and other examples below  
+ ./pyplot/plotenu.py outputs/tau3c.t12 --chart 2   # luminosities Lnu(t) in 1e50 erg/s (default) -> tau3c_enu.png
+ ./pyplot/plotenu.py outputs/tau3c.t12 --chart 1   # mean energies E_nu in MeV (use --out to keep both)
 
- ./plotr ../outputs/test3nr.t12 15 > test3nr.t12.pl  
+Snapshots from a *.t15 file:
 
- ploticus -f test3nr.t12.pl -o test3nr.t12.png -png  
-gives test3nr.t12.png  
-  
- ploticus -f test3det.t12.pl -o test3det.t12.png -png  
-gives test3det.t12.png  
+ ./pyplot/plframe.py tau3c --time 200 --xvar m --vars e ro s t v ye
+-- snapshot of many variables at one moment -> tau3c_frame.png
+-- x axis: m, r or logr;  y variables: e ro s snu stot t v ye ynu z r gama c p zones, or 'all'
 
+ ./pyplot/plsnaps.py tau3c --start 200 --end 300 --inc 10 --xvar m --var s
+-- time evolution of one variable between two times in msec -> tau3c_snaps.png
+-- y variables: e ro s snu stot t v ye ynu z r gama c p lume1 zones
 
-./plshockr ../outputs/tau3.t12 100 > tau3.100.shk  
-or  
-./plshockr ../outputs/test3nr.t12 100 > tau3.100.shk  
--- produces a set of shock radii with a step in the second arg (here 100)  
-./plshockr ../outputs/tau3.t12 > tau3.10.shk  
-or  
-./plshockr ../outputs/tau3.t12 > tau3.10.shk  
-or  
-./plshockr ../outputs/test3nr.t12 > test3nr.10.shk  
+See pyplot/README.md for the full option list.
 
--- if the second arg is omitted, then the default is step=10  
-
-./plotenu ../outputs/tau3.t12 2 > tau3.t12.Lnu  
-or by default  
-./plotenu ../outputs/tau3.t12 > tau3.t12.Lnu  
--- produces a set of neutrino Luminosity Lnu(t) plots in 1e50 erg/s  
-when the second arg is 2 or omitted  
-For another run, e.g.  
-   
-./plotenu ../outputs/test3det.t12 > test3det.t12.Lnu  
-after that  
- ploticus -f test3det.t12.Lnu -o test3det.t12Lnu.png -png  
-produces test3det.t12Lnu.png plot.  
-  
-./plotenu ../outputs/tau3.t12 1 > tau3.t12.enu  
-For another outputs directory:  
-  
-./plotenu ../outputs02jan26/tau3.t12 > tau3.t12.Lnu  
- ploticus -f tau3.t12.Lnu -o tau3.t12Lnu.png -png  
- okular tau3.t12Lnu.png  
-
-Output E_\nu:  
-
-./plotenu ../outputs02jan26/tau3.t12 1 > tau3.t12.enu  
- ploticus -f tau3.t12.enu -o tau3.t12enu.png -png  
-  
- okular tau3.t12enu.png  
-  
-./plotenu ../outputs/tau3det.t12 1 > tau3det.t12.enu  
-  
-./plotenu ../outputs/test3det.t12 1 > test3det.t12.enu  
-  
--- produces a set of the mean neutrino energy Enu in MeV  
-when the second arg is 1  
-  
-
-./plotenu ../outputs/test3det.t12 1 > test3det.t12.enu  
- ploticus -f test3det.t12.enu -o test3det.t12enu.png -png  
-  
- okular test3det.t12enu.png  
+The Fortran/SRS plotting sources (plotr, plframe, plsnaps, plotenu, plshockr
+and plcommon) have been removed from plot/.  It keeps only plrates.srs (rate
+plots, no Python port), the legacy plotro.f/plotro2.f programs and the .sm
+macro decks (TpMr.sm, entropMr.sm, plotr.sm) for reference.
 
 ## sample set of plotting commands for test3nrdet run: 
 
-./plotr ../outputs/test3nrdet.t12 > test3nrdet.t12.pl  
- ploticus -f test3nrdet.t12.pl -o test3nrdet.t12.png -png  
- okular test3nrdet.t12.png  
- ./plshockr ../outputs/test3nrdet.t12 > test3nrdet.10.shk  
- ploticus -f test3nrdet.10.shk -o test3nrdet.10.png -png  
- okular test3nrdet.10.png  
- ./plotenu ../outputs/test3nrdet.t12 > test3nrdet.t12.Lnu  
- ploticus -f test3nrdet.t12.Lnu -o test3nrdet.t12Lnu.png -png  
- okular test3nrdet.t12Lnu.png  
- ./plotenu ../outputs/test3nrdet.t12 1 > test3nrdet.t12.enu  
- ploticus -f test3nrdet.t12.enu -o test3nrdet.t12enu.png -png  
- okular test3nrdet.t12enu.png  
-  
-## snapshots  
-
-./plframe - produces a snapshot of many variables at a single moment  
-./plsnaps - shows the time evolution of a variable  
-
-### A typical run of plsnaps follows  
-
-------------------------------------------------------------  
-joe@bodhi plot]$ ./plsnaps  
- type name  
-../outputs/tau3  
-tau3c     30.07.93         181  
-   12    3         0         7       176sofhead  
-  181  123    0    7  176
-  type start end inc (msec)
-200 300 10
- type xvar (m, r, or logr)
-m
- type yvar
-s
-
-if one types e.g.
-w
-
-the code tells:
-
-  no such var. if you want to stop type:
-                  stop, end or nomore
-  existing variables are: e, ro, s, t, v, ye, r, gama, p, zones
-
-After prompt  
-  type start end inc (msec)  
-  180 420 60  
--- would be a better choice, since first points are not interesting  
-Now, e.g.:  
- type xvar (m, r, or logr)  
-m  
- type yvar  
-t  
-
-These applications produce a file called plot.out which can be plotted  
-with ploticus (http://ploticus.sourceforge.net/)  
-
-pl plot.out  
-
-Of course, plot.out can be renamed and saved as e.g. plotTmModel_tau3.out  
-
-
-Then using a text editor change in the file  
- plot.out  
-    yrange:   0.000000000000000E+000   15.0000000000000  
-to  
-    yrange:   0.000000000000000E+000   25.0000000000000  
-or higher, if end time is larger than 420,  in all lines,  this is T in MeV  
-
-
-    ploticus plot.out -jpeg -o t_r_4.jpg
-
-or better
-               -png -o tm.png
-
-then the file is smaller,
-
-x - mass M_r/Msun- T in MeV
-
-If we rename plot.out to TMplot.out, then we can use sm macro  
-tpM from the script TpMr.sm to plot Tp(M_r) graph.  
-
-If we select entropy s then we rename plot.out to sMplot.out, 
-and entrM macro from entropMr.sm .  
-
-
-------------------------------------------------------------  
+./pyplot/plotr.py outputs/test3nrdet.t12                                       # trajectories -> test3nrdet_traj.png
+./pyplot/plshockr.py outputs/test3nrdet.t12                                    # shock/gain radius -> test3nrdet_shockr.png
+./pyplot/plotenu.py outputs/test3nrdet.t12 --chart 2 --out test3nrdet_lum.png  # luminosities Lnu(t)
+./pyplot/plotenu.py outputs/test3nrdet.t12 --chart 1 --out test3nrdet_enu.png  # mean energies E_nu
 
 ## COMPILERS
 
@@ -572,7 +436,7 @@ the Python driver `bin/runboom.py`; the compiler option templates were moved
 to `makeopts/`; the old **unformatted** version of the code was removed
 (formatted *.t09 is now the only I/O mode); and legacy files (the old run
 drivers, `unf.mak`, `READMEorig`, the MPP variants) were moved to `old/`.
-The `pyplot/` directory holds Python (matplotlib) ports of the `plot/` tools.
+The `pyplot/` directory holds the Python (matplotlib) plotting tools; they replaced the Fortran `plot/` tools, whose sources were then removed (only `plrates.srs`, the legacy `plotro.f`/`plotro2.f` and the `.sm` macro decks remain in `plot/` for reference).
 
 ## To Do / Current work
 

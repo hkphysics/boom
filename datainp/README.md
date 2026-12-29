@@ -7,8 +7,8 @@ input deck consumed by `hcol/colapse.srs` → `hcol/input.srs`. The parameter
 dictionary is defined in the `corac`/`coric` comdecks (`hcol/comdecks`) with
 defaults and explanatory comments in `hcol/input.srs` (lines 44–370).
 
-Drivers: `bin/runboom` (Perl) or `pyplot/runboom.py` feed the stage decks to
-`bin/boom` in order until the log shows `well-end`.
+Driver: `bin/runboom.py` (Python; it replaced the Perl `bin/runboom`) feeds the
+stage decks to `bin/boom` in order until the log shows `well-end`.
 
 ## Deck file format
 
