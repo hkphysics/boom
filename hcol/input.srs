@@ -33,9 +33,7 @@
       write(*,*)'entered input.srs'
 !      stop 8
  
-      do  i=200,lenvc
-      vc(i)=0.d0
-      enddo
+      vc(200:lenvc)=0.d0
 c
 c     zero matrix cscat
       cscat(2:jmax,1:ngmax,1:ngmax,1:numax)=0d0
@@ -83,9 +81,7 @@ c     tru to have all of the variables default to something sensible
       smass=1.4d0
       cmass=1.4d0
       timax=10d0
-      do  i=1,5
-      timerlg(i)=0d0
-      enddo
+      timerlg(1:5)=0d0
       tprnt=0d0
       tplot=0d0
       velnot=0d0
@@ -235,10 +231,8 @@ c     fill par
       pext=0d0
       ram=0d0
       ra2=0d0
-      do   j=1,20
-      rmin(j)=0d0
-      rmax(j)=0d0
-      enddo
+      rmin(1:20)=0d0
+      rmax(1:20)=0d0
       stabil=0d0
       time=0d0
       timea=0d0
@@ -279,9 +273,7 @@ c     numax is defined in colapse from the input data
       kpeid=0 ! which processor am I using
       khelem=jmin
       kgainr=jmin ! Location of the gain radius
-      do nut=1,numax
-      kgainrn(nut)=jmin
-      enddo
+      kgainrn(1:numax)=jmin
       kstab=0
       lngplt=0
       fmassc=0d0
@@ -588,10 +580,10 @@ C      read(*,*)
       n=jmax-1
       if(keyzons.eq.0) then
       delm=fmassc/n
-      do  j=2,jmax
-      dmk(j)=delm
-      fmass(j)=fmass(j-1)+dmk(j)
-      enddo
+      dmk(2:jmax)=delm
+      do j=2,jmax
+         fmass(j)=fmass(j-1)+dmk(j)
+      end do
       do  j=2,jmax
       if(j.lt.jmax) then
                     dmp(j)=(dmk(j)+dmk(j+1)) *0.5d0
@@ -633,14 +625,12 @@ c     keyzons=3
       q=1.5d0
       call  newton (q,zanav)
       print *,q
-      do   j=1,jz
-      dmk(jcore+j)=az*q**j
-      enddo
+      dmk(jcore+1:jcore+jz)=az*q**[(j,j=1,jz)]
       jmx=jmax-1
-      do   j=2,jmx
-      dmp(j)=0.5d0*(dmk(j)+dmk(j+1))
-      fmass(j)=fmass(j-1)+dmk(j)
-      enddo
+      dmp(2:jmx)=0.5d0*(dmk(2:jmx)+dmk(3:jmax))
+      do j=2,jmx
+         fmass(j)=fmass(j-1)+dmk(j)
+      end do
       dmp(jmax)=0.5d0*dmk(jmax)
       fmass(jmax)=fmass(jmx)+dmk(jmax)
       print *,'  n     dmk       dmp      fmass        q'
@@ -700,11 +690,9 @@ c                       such a subroutine has to be written
                         print *,'invalid option'
                         stop    'invalid option'
       elseif(inprof.eq.2) then
-      do   j=2,jmax
-      ye(j)=yein
-      ynu(j)=0.d0
-      ynub(j)=0.d0
-      enddo
+      ye(2:jmax)=yein
+      ynu(2:jmax)=0.d0
+      ynub(2:jmax)=0.d0
       ta(2)=5d9
       call  cores (roc,szero,ah0,zh0,yein,ra,roa,ea,pa,ta,dmk,dmp
      1,keosn,jmax)
@@ -825,11 +813,9 @@ c
       endif
 
       if(keygr.eq.0)  then
-                      do j=2,jmax
-                      alprev(j)=1d0
-                      alpa(j)=1d0
-                      alpb(j)=1d0
-                      enddo
+                      alprev(2:jmax)=1d0
+                      alpa(2:jmax)=1d0
+                      alpb(2:jmax)=1d0
                       endif
 c
 

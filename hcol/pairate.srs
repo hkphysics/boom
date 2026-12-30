@@ -34,10 +34,7 @@ c     zero all previous values
       etanub   =0d0
       fmunu    =0d0
       fmunub   =0d0
-      do    ng=1,ngmax
-      ydotpr(ng,1)=0d0
-      ydotpr(ng,2)=0d0
-      enddo
+      ydotpr(1:ngmax,1:2)=0d0
 c
       tmv=t/tmev
 c     compute rates only for high temperatures.
@@ -76,19 +73,18 @@ c     calculate bulk emission rates.
 c
 c     calculate net source terms, up to a factor of the total energy
 c
-      sumw=0d0
-      do     ng=1,ngmax
-      weight(ng,1)=denu(ng)*enum(ng)**4
-     ^            /(expm((enum(ng)-fmunu)/tnumv)+1d0)
-      weight(ng,2)=denu(ng)*enum(ng)**4
-     ^            /(expm((enum(ng)-fmunub)/tnubmv)+1d0)
-      sumw=sumw+weight(ng,1)+weight(ng,2)
-      enddo
+      weight(1:ngmax,1)=denu(1:ngmax)*enum(1:ngmax)**4
+     ^            /(exp(max(min((enum(1:ngmax)-fmunu)/tnumv,argmax),
+     ^ -argmax))+1d0)
+      weight(1:ngmax,2)=denu(1:ngmax)*enum(1:ngmax)**4
+     ^            /(exp(max(min((enum(1:ngmax)-fmunub)/tnubmv,argmax),
+     ^ -argmax))+1d0)
+      sumw=sum(weight(1:ngmax,1)+weight(1:ngmax,2))
 c
 c     normalise production spectra.
-      do    ng=1,ngmax
-      ydotpr(ng,1)= totnurate * weight(ng,1) / sumw / (emev*enum(ng))
-      ydotpr(ng,2)= totnurate * weight(ng,2) / sumw / (emev*enum(ng))
-      enddo
+      ydotpr(1:ngmax,1)=totnurate*weight(1:ngmax,1)/sumw
+     ^                    /(emev*enum(1:ngmax))
+      ydotpr(1:ngmax,2)=totnurate*weight(1:ngmax,2)/sumw
+     ^                    /(emev*enum(1:ngmax))
  999  return
       end

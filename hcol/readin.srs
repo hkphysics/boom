@@ -18,9 +18,7 @@ c     a(10)=xmuhat
       ll=10
       ii=imx
       jj=jmx
-      do  1  n=1,lecs
-      ecs(n)=zero
-1     continue
+      ecs(1:lecs)=zero
       npt=0
 10    continue
       read (1,800,end=99) a,i,j,k

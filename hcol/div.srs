@@ -35,10 +35,7 @@
       dmk(j)=dmm
       fms(j)=fms(i)+dmm
    10 continue
-      do 20  i=2,ix
-      j=i+1
-      dmp(i)=0.5d0*(dmk(i)+dmk(j))
-   20 continue
+      dmp(1:ix-1)=0.5d0*(dmk(1:ix-1)+dmk(2:ix))
       dmp(jx)=0.5d0*dmk(jx)
       return
       end

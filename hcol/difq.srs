@@ -38,33 +38,25 @@ c     make the schifa approximation
       call normy(1,jmax,ngmax)
       noconv=0
 c
-      do 10 j=1,jmax
-      prody(j,nutype)=zero
-      prode(j,nutype)=zero
-      pneut(j,nutype)=zero
-      fip2m(j,nutype)=zero
-   10 continue
+      prody(1:jmax,nutype)=zero
+      prode(1:jmax,nutype)=zero
+      pneut(1:jmax,nutype)=zero
+      fip2m(1:jmax,nutype)=zero
 c
       imax=jmax-1
-      do 20 ng=1,ngmax
-      flum(1,ng,nutype)=zero
-      zi(ng)=zero
-      amsqi(ng)=1.0/3.0     !! musq at cell boundary i=j-1
-      do 20 jl=1,2
-      d(jl,ng)=zero
-      do 20 jc=1,2
-      a(jl,jc,ng)=zero
-      b(jl,jc,ng)=zero
-      c(jl,jc,ng)=zero
-   20 continue
+      flum(1,1:ngmax,nutype)=zero
+      zi(1:ngmax)=zero
+      amsqi(1:ngmax)=1.0/3.0     !! musq at cell boundary i=j-1
+      d(:,1:ngmax)=zero
+      a(:,:,1:ngmax)=zero
+      b(:,:,1:ngmax)=zero
+      c(:,:,1:ngmax)=zero
 c
-      do 60 ng=1,ngmax
-      yaj(ng)=ya(2,ng,nutype)
-      yak(ng)=ya(3,ng,nutype)
-      yal(ng)=ya(4,ng,nutype)
-      ybj(ng)=yaj(ng)
-      ybk(ng)=yak(ng)
-   60 continue
+      yaj(1:ngmax)=ya(2,1:ngmax,nutype)
+      yak(1:ngmax)=ya(3,1:ngmax,nutype)
+      yal(1:ngmax)=ya(4,1:ngmax,nutype)
+      ybj(1:ngmax)=yaj(1:ngmax)
+      ybk(1:ngmax)=yak(1:ngmax)
 c
       voli=zero
       areaj=pai4*rb(2)**2
@@ -100,10 +92,8 @@ c     ----------------
 c     __________
 c     group loop
 c     ----------
-      do  ng=1,ngmax
-      blockj(ng)=max(one-ybj(ng)/yfull(ng),zero)
-      blockk(ng)=max(one-ybk(ng)/yfull(ng),zero)
-      end do
+      blockj(1:ngmax)=max(one-ybj(1:ngmax)/yfull(1:ngmax),zero)
+      blockk(1:ngmax)=max(one-ybk(1:ngmax)/yfull(1:ngmax),zero)
 c
       do 300 ng=1,ngmax
       ngm=ng-1

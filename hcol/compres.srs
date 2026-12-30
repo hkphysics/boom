@@ -9,6 +9,7 @@ c     _______________________
 c     internal working arrays
       dimension yaj(ngmaxm),ybj(ngmaxm),a(ngmaxm),b(ngmaxm)
       dimension c(ngmaxm),ascr(ngmaxm),bscr(ngmaxm),ff(ngmaxm)
+      dimension p2(ngmaxm),q2(ngmaxm)
       dtf=dtb
       mgmax=ngmax-1
       a(1)=0d0
@@ -33,12 +34,11 @@ cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       dveldr=(velb(j)-velb(i))/(rb(j)-rb(i))
       areai=areaj
       voli=volj
-      do 40 ng=1,ngmax
-      yaj(ng)=yb(j,ng,nutype)
-      p2=max(0.5*(3.0*edd(j,ng,nutype)-1.0),0d0)
-      q2=max(0.5*(1.0-edd(j,ng,nutype))    ,0d0)
-      ff(ng)=-dtf*enu(ng)*(p2*dveldr+q2*diverge)
-   40 continue
+      yaj(1:ngmax)=yb(j,1:ngmax,nutype)
+      p2(1:ngmax)=max(0.5*(3.0*edd(j,1:ngmax,nutype)-1.0),0d0)
+      q2(1:ngmax)=max(0.5*(1.0-edd(j,1:ngmax,nutype)),0d0)
+      ff(1:ngmax)=-dtf*enu(1:ngmax)*(p2(1:ngmax)*dveldr
+     & +q2(1:ngmax)*diverge)
       b(1)=1.0+divmdt+2.0*ff(1)/(denu(1)+denu(2))
       c(1)=-2d0*ff(2)/(denu(1)+denu(2))
       do 60 ng=2,mgmax
@@ -55,17 +55,11 @@ cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       call tridig(a,b,c,yaj,ybj,ascr,bscr,ngmax)
 c-------------------------------------
 c     renormalize
-      tota=0d0
-      totb=0d0
-      do  ng=1,ngmax
-      tota=tota+yaj(ng)
-      totb=totb+ybj(ng)
-      enddo
+      tota=sum(yaj(1:ngmax))
+      totb=sum(ybj(1:ngmax))
       if(totb.gt.0) then
                     fac=tota/totb
-                    do  ng=1,ngmax
-                    ybj(ng)=ybj(ng)*fac
-                    enddo
+                    ybj(1:ngmax)=ybj(1:ngmax)*fac
                     endif
 c-------------------------------------
       do 80 ngg=1,mgmax
@@ -76,11 +70,8 @@ c-------------------------------------
       ybj(ng)=yfull(ng)
       ybj(ngm)=ybj(ngm)+odef
    80 continue
-      decomp=0d0
-      do  ng=1,ngmax
-      decomp=decomp+enu(ng)*(ybj(ng)-yaj(ng))
-      yb(j,ng,nutype)=ybj(ng)
-      enddo
+      decomp=sum(enu(1:ngmax)*(ybj(1:ngmax)-yaj(1:ngmax)))
+      yb(j,1:ngmax,nutype)=ybj(1:ngmax)
       prode(j,nutype)=prode(j,nutype)+decomp/dtf
   500 continue
       return

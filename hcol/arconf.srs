@@ -37,9 +37,9 @@
       x56(j)=y56*56.d0
 50    continue
       fmassw(1)=0.d0
-      do  60  j=2,np
-      fmassw(j)=fmassw(j-1)+dma(j)
-60    continue
+      do j=2,np
+        fmassw(j)=fmassw(j-1)+dma(j)
+      end do
       print 910
 910   format('1  arnett,s initial configuration 1.5 sol. mass')
       print 900
@@ -108,13 +108,11 @@ c     ta(j)=tx
       t(1)=0.d0
       ro(1)=0.d0
       ye(1)=0.d0
-      do  90  j=2,jmax
-      fmass(j)=fmassw(j)
-      r(j)=ra(j)
-      u(j)=ua(j)
-      t(j)=ta(j)
-      ro(j)=roa(j)
-      ye(j)=yea(j)
-90    continue
+      fmass(2:jmax)=fmassw(2:jmax)
+      r(2:jmax)=ra(2:jmax)
+      u(2:jmax)=ua(2:jmax)
+      t(2:jmax)=ta(2:jmax)
+      ro(2:jmax)=roa(2:jmax)
+      ye(2:jmax)=yea(2:jmax)
       return
       end

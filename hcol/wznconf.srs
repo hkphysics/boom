@@ -148,13 +148,11 @@ c     differences in pressure are small t not modified
       t(1)=0d0
       ro(1)=0d0
       ye(1)=0d0
-      do  j=2,jmax
-         r(j)=rw(j)
-         u(j)=uw(j)
-         t(j)=tw(j)
-         ro(j)=row(j)
-         ye(j)=yew(j)
-      enddo
+      r(2:jmax)=rw(2:jmax)
+      u(2:jmax)=uw(2:jmax)
+      t(2:jmax)=tw(2:jmax)
+      ro(2:jmax)=row(2:jmax)
+      ye(2:jmax)=yew(2:jmax)
       nupress=knusave
       keycoul=kcoul
       return
