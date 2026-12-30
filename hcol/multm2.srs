@@ -15,14 +15,9 @@
                                                             b(1,2)=0d0
                                                             b(2,1)=0d0
                                                             end if
-      do 10 jl=1,2
-      do 10 jc=1,2
-   10 c(jl,jc)=0.0
-      do 20 jl=1,2
-      do 20 jc=1,2
-      do 18 jrun=1,2
-      c(jl,jc)=c(jl,jc)+fsign*a(jl,jrun)*b(jrun,jc)
-   18 continue
-   20 continue
+      c=0.0
+      do jl=1,2
+        c(jl,:)=c(jl,:)+fsign*a(jl,:)*b(:,jl)
+      end do
       return
       end

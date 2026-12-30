@@ -6,10 +6,10 @@
 *call const
       data fillmin  /0.001d0/
       if(key.eq.0) return
-      do 100 j=2,jmax
+      do j=2,jmax
       prody(j,nutype)=0d0
       prode(j,nutype)=0d0
-      do  ng=1,ngmax
+      do ng=1,ngmax
       blockj=max(one-ya(j,ng,nutype)/yfull(ng),zero)
       dcaptg=ccapt(j,ng,nutype)*ya(j,ng,nutype)
       dsourg=ydot(j,ng,nutype)*blockj
@@ -18,21 +18,20 @@
       yb(j,ng,nutype)=dtb*dprodg+ya(j,ng,nutype)
       prody(j,nutype)=prody(j,nutype)+dprodg
       prode(j,nutype)=prode(j,nutype)+enu(ng)*dprodg
-      enddo
-  100 continue
+      end do
+      end do
 c     ------------------
-      do  j=2,jmax
+      do j=2,jmax
       ynuj=0d0
-      do  ng=1,ngmax
+      do ng=1,ngmax
       ynuj=ynuj+yb(j,ng,nutype)/rob(j)/avo
-      enddo
+      end do
       if(ynuj.gt.fillmin) then
                           call refilly(2,jmax,ngmax)
                           key=0
               print *,' no filly after ynuj=',j,' > ',fillmin
-                          goto  900
+                          exit
                           endif
-      enddo ! j loop
-900   continue
+      end do ! j loop
       return
       end

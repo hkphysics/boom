@@ -2,8 +2,6 @@
       subroutine  addm2(a,b,c,fsign)
 *call implic
       dimension a(2,2),b(2,2),c(2,2)
-      do 10 jl=1,2
-      do 10 jc=1,2
-   10 c(jl,jc)=a(jl,jc)+fsign*b(jl,jc)
+      c=a+fsign*b
       return
       end
