@@ -4,15 +4,11 @@
 *call int
       dimension  f(2,2,2),g(2,2),h(2)
       dimension  dgdx(2,2),dhdx(2),dhdy(2)
-      do  30  k=1,2
-      do  20  j=1,2
-      dgdx(j,k)=f(2,j,k)-f(1,j,k)
-      g(j,k)=f(1,j,k)+dx*dgdx(j,k)
-20    continue
-      dhdy(k)=g(2,k)-g(1,k)
-      h(k)  =g(1,k)  +dy*dhdy(k)
-      dhdx(k)=dgdx(1,k)+dy*(dgdx(2,k)-dgdx(1,k))
-30    continue
+      dgdx = f(2,:,:) - f(1,:,:)
+      g = f(1,:,:) + dx*dgdx
+      dhdy = g(2,:) - g(1,:)
+      h = g(1,:) + dy*dhdy
+      dhdx = dgdx(1,:) + dy*(dgdx(2,:)-dgdx(1,:))
       dvdz=h(2)-h(1)
       v =h(1)+dz*dvdz
       dvdy=dhdy(1)+dz*(dhdy(2)-dhdy(1))

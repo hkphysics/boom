@@ -138,29 +138,24 @@ c    9 1.729, 1.405, 1.152, .8814, .6254,
 c    a .3984, .2545, .1700, .1153,.08071/
       print  900
 900   format('0 initial configuration from wzw 15 s.m.')
-      do  10  i=1,50
-      rw(i)=rw(i)*1d5
-      uw(i)=-uw(i)*1d7
-      tw(i)=tw(i)*tmev
-      row(i)=row(i)*1d6
-      dmw(i)=dmw(i)*1d-4*solmas
-      xmw(i)=xmw(i)     *solmas
-c     pw(i)=pw(i)*1e24
-10    continue
+      rw(1:50)=rw(1:50)*1d5
+      uw(1:50)=-uw(1:50)*1d7
+      tw(1:50)=tw(1:50)*tmev
+      row(1:50)=row(1:50)*1d6
+      dmw(1:50)=dmw(1:50)*1d-4*solmas
+      xmw(1:50)=xmw(1:50)*solmas
+c     pw(1:50)=pw(1:50)*1e24
       fmass(1)=0.d0
       r(1)=0.d0
       u(1)=0.d0
       t(1)=0.d0
       ro(1)=0.d0
       ye(1)=0.d0
-      do  20  i=1,50
-      j=i+1
-      fmass(j)=fmass(i)+dmw(i)
-      r(j)=rw(i)
-      u(j)=uw(i)
-      t(j)=tw(i)
-      ro(j)=row(i)
-      ye(j)=yew(i)
-20    continue
+      fmass(2:51)=fmass(1:50)+dmw(1:50)
+      r(2:51)=rw(1:50)
+      u(2:51)=uw(1:50)
+      t(2:51)=tw(1:50)
+      ro(2:51)=row(1:50)
+      ye(2:51)=yew(1:50)
       return
       end

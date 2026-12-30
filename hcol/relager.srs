@@ -37,36 +37,32 @@ c     transfer arrays from "new" to old
                               print *,'  no relager'
                               return
                               endif
-      do  j=1,jmaxold
-         fmo (j)=fmass(j)
-         dmko(j)=dmk(j)
-         dmpo(j)=dmp(j)
-         rold(j)=ra(j)
-         roo (j)=roa(j)
-         told(j)=ta(j)
-         eold(j)=ea(j)
-         yeo (j)=ye(j)
-         velo(j)=vela(j)
-         eturbo(j)=eturba(j)
-         vpluso(j)=vplusa(j)
-         vminuso(j)=vminusa(j)
-         hpluso(j)=hplusa(j)
-         hminuso(j)=hminusa(j)
-         ropluso(j)=roplusa(j)
-         rominuso(j)=rominusa(j)
-         yepluso(j)=yeplusa(j)
-         yeminuso(j)=yeminusa(j)
-         smpo(j)=smpa(j)
-         smmo(j)=smma(j)
-         asymo(j)=asyma(j)
-      enddo
+      fmo(1:jmaxold)=fmass(1:jmaxold)
+      dmko(1:jmaxold)=dmk(1:jmaxold)
+      dmpo(1:jmaxold)=dmp(1:jmaxold)
+      rold(1:jmaxold)=ra(1:jmaxold)
+      roo(1:jmaxold)=roa(1:jmaxold)
+      told(1:jmaxold)=ta(1:jmaxold)
+      eold(1:jmaxold)=ea(1:jmaxold)
+      yeo(1:jmaxold)=ye(1:jmaxold)
+      velo(1:jmaxold)=vela(1:jmaxold)
+      eturbo(1:jmaxold)=eturba(1:jmaxold)
+      vpluso(1:jmaxold)=vplusa(1:jmaxold)
+      vminuso(1:jmaxold)=vminusa(1:jmaxold)
+      hpluso(1:jmaxold)=hplusa(1:jmaxold)
+      hminuso(1:jmaxold)=hminusa(1:jmaxold)
+      ropluso(1:jmaxold)=roplusa(1:jmaxold)
+      rominuso(1:jmaxold)=rominusa(1:jmaxold)
+      yepluso(1:jmaxold)=yeplusa(1:jmaxold)
+      yeminuso(1:jmaxold)=yeminusa(1:jmaxold)
+      smpo(1:jmaxold)=smpa(1:jmaxold)
+      smmo(1:jmaxold)=smma(1:jmaxold)
+      asymo(1:jmaxold)=asyma(1:jmaxold)
       if(inkeygr.ne.0)  then
-                        do  j=1,jmaxold
-                        empold(j)=empa(j)
-                        bgpold(j)=bgpa(j)
-                        alpold(j)=alpa(j)
-                        alprold(j)=alprev(j)
-                        enddo
+                        empold(1:jmaxold)=empa(1:jmaxold)
+                        bgpold(1:jmaxold)=bgpa(1:jmaxold)
+                        alpold(1:jmaxold)=alpa(1:jmaxold)
+                        alprold(1:jmaxold)=alprev(1:jmaxold)
                         endif
 c
           if(kzoning.eq.1)  then
@@ -114,9 +110,7 @@ c
      8,jmaxm)
 c
       do  nut=1,numax
-      do  j=2,jmax
-      heatnuold(j)=heatnue(j,nut)
-      enddo
+      heatnuold(2:jmax)=heatnue(2:jmax,nut)
       call  relagn
      1(jmaxnew,jmaxold,fmo,fmass
      2,rb,rob,rold,roo
@@ -126,46 +120,37 @@ c
 c
 c     transfer  arrays
 c     ---------------------
-      do   j=1,jmax
-         ea(j)=eb(j)
-         pa(j)=pb(j)
-         ra(j)=rb(j)
-         roa(j)=rob(j)
-         sgmb(j)=0d0
-         sgma(j)=sgmb(j)
-         ta(j)=tb(j)
-         vela(j)=velb(j)
-         eturba(j) = eturbb(j)
-         
-         vplusa(j) = vplusb(j)
-         vminusa(j) = vminusb(j)
-         hplusa(j) = hplusb(j)
-         hminusa(j) = hminusb(j)
-         roplusa(j) = roplusb(j)
-         rominusa(j) = rominusb(j)
-         yeplusa(j) = yeplusb(j)
-         yeminusa(j) = yeminusb(j)
-
-         smpa(j) = smpb(j)
-         smma(j) = smmb(j)
-
-         asyma(j) = asymb(j)
-      enddo
+      ea(1:jmax)=eb(1:jmax)
+      pa(1:jmax)=pb(1:jmax)
+      ra(1:jmax)=rb(1:jmax)
+      roa(1:jmax)=rob(1:jmax)
+      sgmb(1:jmax)=0d0
+      sgma(1:jmax)=sgmb(1:jmax)
+      ta(1:jmax)=tb(1:jmax)
+      vela(1:jmax)=velb(1:jmax)
+      eturba(1:jmax)=eturbb(1:jmax)
+      vplusa(1:jmax)=vplusb(1:jmax)
+      vminusa(1:jmax)=vminusb(1:jmax)
+      hplusa(1:jmax)=hplusb(1:jmax)
+      hminusa(1:jmax)=hminusb(1:jmax)
+      roplusa(1:jmax)=roplusb(1:jmax)
+      rominusa(1:jmax)=rominusb(1:jmax)
+      yeplusa(1:jmax)=yeplusb(1:jmax)
+      yeminusa(1:jmax)=yeminusb(1:jmax)
+      smpa(1:jmax)=smpb(1:jmax)
+      smma(1:jmax)=smmb(1:jmax)
+      asyma(1:jmax)=asymb(1:jmax)
       if(inkeygr.ne.0) then
-                       do   j=1,jmax
-                       empa(j)=empb(j)
-                       bgpa(j)=bgpb(j)
-                       alpa(j)=alpb(j)
-                       enddo
+                       empa(1:jmax)=empb(1:jmax)
+                       bgpa(1:jmax)=bgpb(1:jmax)
+                       alpa(1:jmax)=alpb(1:jmax)
                        endif
       if(keynue.ge.2)  then
                        do  nut=1,numax
-                       do  j=2,jmaxold
-                       do  ng=1,ngmax
-                       ya (j,ng,nut)=yb(j,ng,nut)
-                       ya0(j,ng,nut)=yb(j,ng,nut)
-                       enddo
-                       enddo
+                       ya(2:jmaxold,1:ngmax,nut)=
+     &                    yb(2:jmaxold,1:ngmax,nut)
+                       ya0(2:jmaxold,1:ngmax,nut)=
+     &                    yb(2:jmaxold,1:ngmax,nut)
                        enddo
                        call setnup(jmaxold,ngmax,kfluxlm)
                        endif

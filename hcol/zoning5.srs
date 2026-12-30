@@ -7,9 +7,7 @@
 
       dimension  dmkn(jmax),dmpn(jmax),fmassn(jmax), fmasso(jmaxm)
 
-      do j=1, jmax
-         fmasso(j) = fmass(j)
-      enddo
+      fmasso(1:jmax)=fmass(1:jmax)
 
       do j=1,jmax
          if (fmass(j) .lt. fzconst1 * solmas) then
@@ -38,10 +36,8 @@
      +        dmk(jj) * (rad - ra(jj-1)) / (ra(jj) - ra(jj-1))
       enddo
 
-      do   j=2,jmx
-         dmkn(j) = fmassn(j) - fmassn(j-1)
-         dmpn(j)=0.5d0*(dmkn(j)+dmkn(j+1))
-      enddo
+      dmkn(2:jmx)=fmassn(2:jmx)-fmassn(1:jmx-1)
+      dmpn(2:jmx)=0.5d0*(dmkn(2:jmx)+dmkn(3:jmax))
       dmkn(jmax)=fmassn(jmax) - fmassn(jmx)
       dmpn(jmax)=0.5d0*dmkn(jmax)
 

@@ -5,17 +5,11 @@
       parameter (nx=130,ny=20)
       character*1 pr(nx,ny)
 c     find min and max dmk
-      dmkmin=1d33
-      dmkmax=0d0
-      do  j=2,jmax
-      dmkmin=min(dmkmin,dmk(j))
-      dmkmax=max(dmkmax,dmk(j))
-      enddo
+      dmkmin=minval(dmk(2:jmax))
+      dmkmax=maxval(dmk(2:jmax))
       dx=1d0/nx
+      pr= ' '
       do ix=1,nx
-      do iy=1,ny
-      pr(ix,iy)=' '
-      enddo
       x=ix*dx
       do  j=2,jmax
       fmassrel=fmass(j)/fmass(jmax)
@@ -43,11 +37,7 @@ c     find min and max dmk
       print 903
 903   format(30x,' m/total-mass',////)
 c     now plot dmk(j) on relative scale
-      do ix=1,nx
-      do iy=1,ny
-      pr(ix,iy)=' '
-      enddo
-      enddo
+      pr= ' '
       dy=dmkmax/ny
       nxx=min(nx,jmax-1)
       do  ix=1,nxx

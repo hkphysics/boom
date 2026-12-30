@@ -55,9 +55,7 @@ c
       if(keosnn(jold).eq.keos1)  fmaxeq1=fmo(jold)
       enddo
 c
-      do   jold=1,jmaxold
-      rold(jold)=rold(jold)**3
-      enddo
+      rold(1:jmaxold)=rold(1:jmaxold)**3
 c
       jolda=1
       joldb=2
@@ -143,12 +141,8 @@ c
       dma=dmb
 500   continue
 c
-      do   jold=1,jmaxold
-      rold(jold)=rold(jold)**shlish
-      enddo
-      do   jnew=1,jmaxnew
-      rnew(jnew)=rnew(jnew)**shlish
-      enddo
+      rold(1:jmaxold)=rold(1:jmaxold)**shlish
+      rnew(1:jmaxnew)=rnew(1:jmaxnew)**shlish
 c
       print 900
 900   format(' relag table: new variables.')

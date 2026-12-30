@@ -27,11 +27,7 @@ c
                absor=ccapt(j,ng,nut)*yb(j,ng,nut)
                ynet=emiss-absor
                ccapj=ccapt(j,ng,nut)/clite
-               scatg=0d0
-               do  ngprime=1,ngmax
-                  scatg=scatg+cscat(j,ng,ngprime,nut)
-               enddo
-               scatg=scatg/clite
+               scatg=sum(cscat(j,1:ngmax,1:ngmax,nut))/clite
                print  930,ng,ya(j,ng,nut),
      &              emiss,absor,ynet,ccapj
      1              ,scatg,flum(j,ng,nut),

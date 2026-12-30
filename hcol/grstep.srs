@@ -22,6 +22,7 @@ c     Make this parameter rather large so that it doesn't get
 c     tripped by the rezoning system.
 
       real*8, parameter :: dromaxg=0.1
+      real*8, dimension(jmaxm) :: dv, gv, bq, ev
 c     statement function
       amean(xi,yi,xj,yj)=(xi*yi+xj*yj)/(xi+xj)
 c
@@ -36,31 +37,25 @@ c     initialization
 c     --------------
       sgma(1)=0.0d0
       sgmb(1)=0.0d0
-      do 10 j=2,jmax
-      i=j-1
-      sgma(j)=0.0d0
-      sgmb(j)=0.0d0
-      dvl=vela(j)-vela(i)
-      if(dvl.ge.(0.0d0)) go to 10
-      sgma(j)=asig*roa(j)*dvl**2
-   10 continue
-      do 20 j=1,jmax
-      empa(j)=fmass(j)
-   20 continue
+      sgma(2:jmax)=0.0d0
+      sgmb(2:jmax)=0.0d0
+      dv(2:jmax)=vela(2:jmax)-vela(1:imax)
+      sgma(2:jmax)=asig*roa(2:jmax)*max(dv(2:jmax),0.0d0)**2
+      empa(1:jmax)=fmass(1:jmax)
       bgpa(1)=1.0d0
       bgpb(1)=1.0d0
       do 36 it=1,99
       err=0.0d0
-      do 28 j=2,jmax
-      i=j-1
-      gg=1.0d0+(vela(j)/clite)**2-twogc2*empa(j)/ra(j)
-      bgpa(j)=sqrt(gg)
-      empb(j)=empa(j)
-      bgq=0.5d0*(bgpa(i)+bgpa(j))
-      empa(j)=empa(i)+bgq*(1.0d0+ea(j)/clite2)*dmk(j)
-      error=0.5d0*abs(empb(j)-empa(j))/(empb(j)+empa(j))
-      err= max (err,error)
-   28 continue
+      gv(2:jmax)=1.0d0+(vela(2:jmax)/clite)**2-
+     & twogc2*empa(2:jmax)/ra(2:jmax)
+      bgpa(2:jmax)=sqrt(gv(2:jmax))
+      empb(2:jmax)=empa(2:jmax)
+      bq(2:jmax)=0.5d0*(bgpa(1:imax)+bgpa(2:jmax))
+      empa(2:jmax)=empa(1:imax)+bq(2:jmax)
+     & *(1.0d0+ea(2:jmax)/clite2)*dmk(2:jmax)
+      ev(2:jmax)=0.5d0*abs(empb(2:jmax)-empa(2:jmax))
+     & /(empb(2:jmax)+empa(2:jmax))
+      err=max(err,maxval(ev(2:jmax)))
       if(err.lt.eps) go to 38
       if(it.ge.90) then
                    print 939
@@ -74,13 +69,10 @@ c     --------------
    36 continue
       stop   'grstep error'
    38 continue
-      do 39 i=1,jmax
-      empb(i)=0.0d0
-   39 continue
+      empb(1:jmax)=0.0d0
 c
-      do 40 j=2,jmax
-      wq(j)=1.0d0+(ea(j)+(pa(j)+sgma(j))/roa(j))/clite2
-   40 continue
+      wq(2:jmax)=1.0d0+(ea(2:jmax)+(pa(2:jmax)+sgma(2:jmax))/
+     & roa(2:jmax))/clite2
       alpa(jmax)=1.0d0-twogc2*empa(jmax)/ra(jmax)
       denom=1.0d0+(vela(jmax)/clite)**2-twogc2*empa(jmax)/ra(jmax)
       alpa(jmax)=alpa(jmax)/denom
@@ -102,10 +94,8 @@ c
       daij=diffp/wrj/clite2
       alpa(i)=alpa(j)*exp(daij)
    44 continue
-      do 46 i=1,jmax
-      alprev(i)=alpa(i)
-      alpb(i)=alpa(i)
-   46 continue
+      alprev(1:jmax)=alpa(1:jmax)
+      alpb(1:jmax)=alpa(1:jmax)
 c
 c     start regular time step
 c     -----------------------

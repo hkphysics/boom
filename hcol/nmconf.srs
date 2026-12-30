@@ -56,9 +56,7 @@ c
       if(jmaxinp.lt.0) stop ' jmaxinp not specified, nmconf'
       jmxeq1=jmaxinp
 c
-      do   j=2,jmax
-      yew(j)=min(yew(j),0.499d0)
-      enddo
+      yew(2:jmax)=min(yew(2:jmax),0.499d0)
 c
       uw(1)=0d0
       tw(1)=0d0
@@ -160,13 +158,11 @@ c
       t(1)=0d0
       ro(1)=0d0
       ye(1)=0d0
-      do  90  j=2,jmax
-      r(j)=rw(j)
-      u(j)=uw(j)
-      t(j)=tw(j)
-      ro(j)=row(j)
-      ye(j)=yew(j)
-90    continue
+      r(2:jmax)=rw(2:jmax)
+      u(2:jmax)=uw(2:jmax)
+      t(2:jmax)=tw(2:jmax)
+      ro(2:jmax)=row(2:jmax)
+      ye(2:jmax)=yew(2:jmax)
       nupress=knusave
       keycoul=kcoul
       return

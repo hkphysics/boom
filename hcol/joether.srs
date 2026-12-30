@@ -127,9 +127,8 @@ c Don't mix through the shock
       if (kchkdif .ne. 0) then
          jmax1 = jmax - 3
          if (iperturb .ne. 1) then
-            do j=2, jmax1+1
-               vplusa(j) = max(zvisbase,vplusa(j))
-            enddo
+            vplusa(2:jmax1+1)=
+     & max(zvisbase,vplusa(2:jmax1+1))
             iperturb = 1
         endif
       else
@@ -364,13 +363,9 @@ c     Calculate the convective time scale using the Brunt-Vasala time scale
                fluxro(j) = 0d0
                fluxts(j) = 0d0
                fluxye(j) = 0d0
-               do j1=1,ngmax
-                  do j2=1,numax
-                     dypdt(j,j1,j2) = 0d0
-                     dymdt(j,j1,j2) = 0d0
-                     fluxy(j,j1,j2) = 0d0
-                  enddo
-               enddo
+               dypdt(j,1:ngmax,1:numax)=0d0
+               dymdt(j,1:ngmax,1:numax)=0d0
+               fluxy(j,1:ngmax,1:numax)=0d0
             enddo
 
 	

@@ -15,9 +15,7 @@ c
 *call corct
 *call par
 c
-      do   jold=1,jmaxold
-      rold(jold)=rold(jold)**3
-      enddo
+      rold(1:jmaxold)=rold(1:jmaxold)**3
 c
       jolda=1
       joldb=2
@@ -38,9 +36,7 @@ c
       ron(jnew)=(fmn(jnew)-fmn(inew))/(rnew(jnew)-rnew(inew))/pai43
       heatnue(jnew)=0.0d0
       if(keynue.ge.2)  then
-                       do  ng=1,ngmax
-                       yb(jnew,ng)=0d0
-                       enddo
+                       yb(jnew,1:ngmax)=0d0
                        endif
 c
       do   jold=jolda,joldb
@@ -59,20 +55,15 @@ c
 c
       heatnue(jnew)=heatnue(jnew)/(fmn(jnew)-fmn(inew))
       if(keynue.ge.2)  then
-                       do  ng=1,ngmax
-           yb(jnew,ng)=yb(jnew,ng)/(fmn(jnew)-fmn(inew))*ron(jnew)
-                       enddo
+                       yb(jnew,1:ngmax)=
+     & yb(jnew,1:ngmax)/(fmn(jnew)-fmn(inew))*ron(jnew)
                        endif
       jolda=joldb
       dma=dmb
 500   continue
 c
-      do   jold=1,jmaxold
-      rold(jold)=rold(jold)**shlish
-      enddo
-      do   jnew=1,jmaxnew
-      rnew(jnew)=rnew(jnew)**shlish
-      enddo
+      rold(1:jmaxold)=rold(1:jmaxold)**shlish
+      rnew(1:jmaxnew)=rnew(1:jmaxnew)**shlish
 c
       return
       end

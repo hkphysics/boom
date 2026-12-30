@@ -136,10 +136,8 @@ c     Call convection routines
      1,' jdelye=',i3,' dtb=',1pe11.4,' delyemx=',e9.2,' epsdye=',e9.2)
                                                  go to 40
                                                  endif
-                      do   j=2,jmax
-                      ye(j)=ye(j)+dtb*yedot(j)
-                      ynu(j)=ynu(j)-dtb*yedot(j)
-                      enddo
+                      ye(2:jmax)=ye(2:jmax)+dtb*yedot(2:jmax)
+                      ynu(2:jmax)=ynu(2:jmax)-dtb*yedot(2:jmax)
                       goto  135
                       endif
 c------------------------------------------------------
