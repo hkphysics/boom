@@ -10,14 +10,13 @@
       ncolst=lngplt-(nbufpl-1)*ncolm
       lnbfst=ncolst*np
       rewind  ntplot
-      do  100  n=1,nbufpl
+      do n=1,nbufpl
       ncol=ncolm
       lnbuf=lngbuf
-      if(n.lt.nbufpl)  goto   10
-      if(ncolm.eq.ncolst)  goto   10
-      ncol=ncolst
-      lnbuf=lnbfst
-10    continue
+      if(n.ge.nbufpl .and. ncolm.ne.ncolst) then
+        ncol=ncolst
+        lnbuf=lnbfst
+      end if
       ntype=2
       nw=lnbuf
       word='plot'
@@ -26,12 +25,12 @@
       read  (nt,*,end=10000) ntype,nw,word ! form!!!
       read  (nt,*,end=10000)  (vc(i),i=1,lnbuf) ! form!!!
 c     write  on  ntplot
-      do  20  m=1,ncol
+      do m=1,ncol
       i1=1+(m-1)*np
       i2=m*np
       write  (ntplot)  ( vc(i),i=i1,i2 )
-20    continue
-100   continue
+      end do
+      end do
       print *,' bfinpl reads ',nbufpl,'  records.'
       return
 10000 continue

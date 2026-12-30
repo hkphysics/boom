@@ -32,42 +32,37 @@ c
       q3=(dm3/dm2)**(1d0/float(n3p))
       j1=2
       j2=n1+1
-      do  j=j1,j2
-      dmk(j)=dm1
-      enddo
+      do j=j1,j2
+        dmk(j)=dm1
+      end do
       j1=j2+1
       j2=j1+n2p-1
-      do  j=j1,j2
-      dmk(j)=dm1*q2**(j-j1+1)
-      enddo
+      do j=j1,j2
+        dmk(j)=dm1*q2**(j-j1+1)
+      end do
       j1=j2+1
       j2=j1+n2-1
-      do  j=j1,j2
-      dmk(j)=dm2
-      enddo
+      do j=j1,j2
+        dmk(j)=dm2
+      end do
       j1=j2+1
       j2=j1+n3p-1
-      do  j=j1,j2
-      dmk(j)=dm2*q3**(j-j1+1)
-      enddo
+      do j=j1,j2
+        dmk(j)=dm2*q3**(j-j1+1)
+      end do
       j1=j2+1
       j2=j1+n3-1
-      do  j=j1,j2
-      dmk(j)=dm3
-      enddo
+      do j=j1,j2
+        dmk(j)=dm3
+      end do
 c------------------------------------
-      summus=0d0
-      do  j=2,jmax
-      summus=summus+dmk(j)
-      enddo
-      do  j=2,jmax
-      dmk(j)=dmk(j)*fm3/summus
-      enddo
+      summus=sum(dmk(2:jmax))
+      dmk(2:jmax)=dmk(2:jmax)*fm3/summus
 c--------------------------------------
-      do   j=2,jmx
-      dmp(j)=0.5d0*(dmk(j)+dmk(j+1))
-      fmass(j)=fmass(j-1)+dmk(j)
-      enddo
+      dmp(2:jmx)=0.5d0*(dmk(2:jmx)+dmk(3:jmax))
+      do j=2,jmx
+        fmass(j)=fmass(j-1)+dmk(j)
+      end do
       dmp(jmax)=0.5d0*dmk(jmax)
       fmass(jmax)=fmass(jmx)+dmk(jmax)
       return
