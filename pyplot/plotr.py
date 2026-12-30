@@ -21,9 +21,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-
 import boomplot as bp
+import numpy as np
 
 
 def interp_at_mass(fmassin: np.ndarray, rin: np.ndarray,
@@ -107,10 +106,8 @@ def main(argv=None) -> int:
     nlines = nw0 // args.dilul
     if nlines == nw0:
         nlines -= 1
-    ipl = [nw0]
-    for _ in range(1, nlines):
-        ipl.append(ipl[-1] - args.dilul)
-    cmap = plt.get_cmap("viridis")
+    ipl = [nw0 - k * args.dilul for k in range(nlines)]
+    cmap = plt.colormaps["viridis"]
     for k, j in enumerate(ipl):
         if j < 2 or j > nw0:   # skip the dummy centre cell
             continue
@@ -131,11 +128,7 @@ def main(argv=None) -> int:
     fig.tight_layout()
 
     out = args.out or bp.default_out(model, "traj")
-    if args.show:
-        plt.show()
-    else:
-        fig.savefig(out, dpi=150)
-        print(f"wrote {out}")
+    bp.save_or_show(fig, out, args.show)
     return 0
 
 

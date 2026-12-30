@@ -21,6 +21,10 @@ written by `hcol/rashi.srs`) and `*.t13` (density snapshots, written by
 (`plot/plcommon.srs`, `plot/plotro.f`, `plotro2.f`, all since removed) expected,
 and holds the physical constants from
 `hcol/comdecks` (`solmas`, `rgas`, `tmev`, `szero`, ...).
+It also holds the figure helpers shared by all the ports
+(`use_backend`, `report_header`, `save_or_show`) and the density-profile
+drawing body (`plot_rho_profiles` with the `PLOTRO`/`PLOTRO2` frame
+settings) used by `plotro.py` and `plotro2.py`.
 
 Not ported: `plot/plrates.srs` (calls the Fortran EOS library directly).
 

@@ -21,9 +21,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-
 import boomplot as bp
+import numpy as np
 
 
 def parse_args(argv=None):
@@ -37,7 +36,8 @@ def parse_args(argv=None):
     ap.add_argument("--vars", nargs="+", required=True,
                     help="y variables: e ro s snu stot t v ye ynu z r gama "
                          "c p zones, or 'all'")
-    ap.add_argument("--out", default=None, help="output PNG (default <model>_frame.png)")
+    ap.add_argument("--out", default=None,
+                    help="output PNG (default <model>_frame.png)")
     ap.add_argument("--show", action="store_true", help="display instead of saving")
     return ap.parse_args(argv)
 
@@ -52,9 +52,7 @@ def main(argv=None) -> int:
     if not snaps:
         print(f"no profiles found in {path}", file=sys.stderr)
         return 1
-    if header:
-        print(f"{header.get('job')} {header.get('date')} "
-              f"jmax={header.get('jmax')} version={header.get('version')}")
+    bp.report_header(header)
 
     target = snaps[0].entry.time if args.time is None else args.time * 1e-3
     snap = bp.snapshot_at_or_after(snaps, target)
@@ -68,15 +66,15 @@ def main(argv=None) -> int:
     npz = snap.entry.jmax - 1
     x, xlabel = bp.x_coordinates(snap, args.xvar, npz, r_scale=1e8)
 
-    vars: list[str] = []
+    yvars: list[str] = []
     for v in args.vars:
         if v == "all":
-            vars += [name for name in bp.VAR_LABELS if name != "lume1"]
+            yvars += [name for name in bp.VAR_LABELS if name != "lume1"]
         else:
-            vars.append(v)
+            yvars.append(v)
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    for var in vars:
+    for var in yvars:
         if var == "zones":
             continue
         try:
@@ -85,7 +83,7 @@ def main(argv=None) -> int:
             print(str(exc), file=sys.stderr)
             return 1
         ax.plot(x, y, label=bp.VAR_LABELS.get(var, var), linewidth=1.0)
-    if "zones" in vars:
+    if "zones" in yvars:
         # original: short vertical marks at every zone edge, at top of frame
         ax.relim()
         ax.autoscale_view()
@@ -101,11 +99,7 @@ def main(argv=None) -> int:
     fig.tight_layout()
 
     out = args.out or bp.default_out(bp.model_from_path(path), "frame")
-    if args.show:
-        plt.show()
-    else:
-        fig.savefig(out, dpi=150)
-        print(f"wrote {out}")
+    bp.save_or_show(fig, out, args.show)
     return 0
 
 

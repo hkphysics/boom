@@ -16,8 +16,6 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-
 import boomplot as bp
 
 
@@ -75,11 +73,7 @@ def main(argv=None) -> int:
     fig.tight_layout()
 
     out = args.out or bp.default_out(bp.model_from_path(path), "shockr")
-    if args.show:
-        plt.show()
-    else:
-        fig.savefig(out, dpi=150)
-        print(f"wrote {out}")
+    bp.save_or_show(fig, out, args.show)
     return 0
 
 

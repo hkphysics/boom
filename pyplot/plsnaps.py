@@ -20,9 +20,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-
 import boomplot as bp
+import numpy as np
 
 
 def parse_args(argv=None):
@@ -37,7 +36,8 @@ def parse_args(argv=None):
     ap.add_argument("--var", required=True,
                     help="y variable: e ro s snu stot t v ye ynu z r gama "
                          "c p lume1 zones")
-    ap.add_argument("--out", default=None, help="output PNG (default <model>_snaps.png)")
+    ap.add_argument("--out", default=None,
+                    help="output PNG (default <model>_snaps.png)")
     ap.add_argument("--show", action="store_true", help="display instead of saving")
     return ap.parse_args(argv)
 
@@ -52,9 +52,7 @@ def main(argv=None) -> int:
     if not snaps:
         print(f"no profiles found in {path}", file=sys.stderr)
         return 1
-    if header:
-        print(f"{header.get('job')} {header.get('date')} "
-              f"jmax={header.get('jmax')} version={header.get('version')}")
+    bp.report_header(header)
 
     r_scale = 1e7 if args.xvar == "r" else 1e8
     timestart, timeend, timeinc = args.start * 1e-3, args.end * 1e-3, args.inc * 1e-3
@@ -105,11 +103,7 @@ def main(argv=None) -> int:
     fig.tight_layout()
 
     out = args.out or bp.default_out(bp.model_from_path(path), "snaps")
-    if args.show:
-        plt.show()
-    else:
-        fig.savefig(out, dpi=150)
-        print(f"wrote {out}")
+    bp.save_or_show(fig, out, args.show)
     return 0
 
 

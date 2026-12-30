@@ -19,9 +19,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-import numpy as np
-
 import boomplot as bp
+import numpy as np
 
 LABELS = ["nu-e", "nu-bar", "nu-x"]
 
@@ -55,7 +54,7 @@ def main(argv=None) -> int:
     fenu = np.full((nspecies, len(snaps)), np.nan)
     xlume = np.full((nspecies, len(snaps)), np.nan)
     for n, s in enumerate(snaps):
-        for k, (flumnout, flumeout, feavg, kgrn) in enumerate(s.lum[:nspecies]):
+        for k, (_flumnout, flumeout, feavg, _kgrn) in enumerate(s.lum[:nspecies]):
             # original quirk: fenu is zeroed when xlume < 1e40
             fenu[k, n] = 0.0 if flumeout < 1e40 else feavg
             xlume[k, n] = flumeout
@@ -88,11 +87,7 @@ def main(argv=None) -> int:
     fig.tight_layout()
 
     out = args.out or bp.default_out(bp.model_from_path(path), "enu")
-    if args.show:
-        plt.show()
-    else:
-        fig.savefig(out, dpi=150)
-        print(f"wrote {out}")
+    bp.save_or_show(fig, out, args.show)
     return 0
 
 

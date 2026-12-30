@@ -96,16 +96,17 @@ class Entry:
 class Profile15:
     """One t15 snapshot: full zone profiles plus per-species fluxes."""
     entry: Entry
-    arrays: dict = field(default_factory=dict)   # name -> np.ndarray(jmax)
-    flumn: list = field(default_factory=list)    # per species np.ndarray(jmax)
-    flume: list = field(default_factory=list)
+    arrays: dict[str, np.ndarray] = field(default_factory=dict)  # name -> profile
+    flumn: list[np.ndarray] = field(default_factory=list)        # per species
+    flume: list[np.ndarray] = field(default_factory=list)        # per species
 
 
 @dataclass
 class Flow12:
     """One t12 snapshot: species luminosities, log-radius and mass tracks."""
     entry: Entry
-    lum: list = field(default_factory=list)      # per species (flumnout, flumeout, feavg, kgrn)
+    lum: list[tuple[float, float, float, int]] = field(default_factory=list)
+    # per species (flumnout, flumeout, feavg, kgrn)
     rlog: np.ndarray = field(default_factory=lambda: np.array([]))
     fmass: np.ndarray = field(default_factory=lambda: np.array([]))
 
@@ -337,7 +338,7 @@ def _parse_header15(raw: str) -> dict:
             "raw": _clean(raw)}
 
 
-def snapshot_at_or_after(snaps, time_s):
+def snapshot_at_or_after(snaps: list[Profile15], time_s: float) -> Profile15 | None:
     """First snapshot with entry.time >= time_s (plframe/plsnaps read loop)."""
     for s in snaps:
         if s.entry.time >= time_s:
@@ -370,7 +371,8 @@ def resolve_input(name: str, suffix: str) -> str:
         f"for {name} and {name}{suffix})")
 
 
-def x_coordinates(snap, xvar: str, npz: int, r_scale: float):
+def x_coordinates(snap: Profile15, xvar: str, npz: int,
+                  r_scale: float) -> tuple[np.ndarray, str]:
     """x-axis values for profiles, replicating plframe/plsnaps indexing.
 
     Fortran loops i=1..np with j=i+1 (cell 1 is the dummy centre cell),
@@ -391,7 +393,7 @@ def x_coordinates(snap, xvar: str, npz: int, r_scale: float):
     raise ValueError(f"unknown xvar {xvar!r}")
 
 
-def y_values(snap, var: str, jj: np.ndarray) -> np.ndarray:
+def y_values(snap: Profile15, var: str, jj: np.ndarray) -> np.ndarray:
     """Scaled y values for a profile variable, as in plframe/plsnaps."""
     a = snap.arrays
     if var == "e":
@@ -433,21 +435,147 @@ def _log10_pos(y: np.ndarray) -> np.ndarray:
 
 
 def use_backend(show: bool):
-    """Select an interactive or file-only matplotlib backend."""
+    """Select an interactive or file-only matplotlib backend.
+
+    Call before importing matplotlib.pyplot (the backend must be set
+    before pyplot is first imported).
+    """
     import matplotlib
     if not show:
         matplotlib.use("Agg")
+
+
+def report_header(header: dict | None):
+    """Print the t15 header summary line (plframe/plsnaps)."""
+    if header:
+        print(f"{header.get('job')} {header.get('date')} "
+              f"jmax={header.get('jmax')} version={header.get('version')}")
+
+
+def save_or_show(fig, out: str, show: bool):
+    """Display the figure interactively, or save it as PNG (all ports)."""
+    if show:
+        import matplotlib.pyplot as plt
+        plt.show()
+    else:
+        fig.savefig(out, dpi=150)
+        print(f"wrote {out}")
 
 
 def default_out(model: str, tag: str) -> str:
     return f"{model}_{tag}.png"
 
 
+# stage suffixes of the BOOM output files (hcol/wrt*.srs)
+T_SUFFIXES = (".t06", ".t09", ".t12", ".t13", ".t15", ".t25",
+              ".t35", ".t45", ".t55", ".t77")
+
+
 def model_from_path(path: str) -> str:
     """'../outputs/tau3.t12' -> 'tau3'."""
     base = os.path.basename(path)
-    for suf in (".t06", ".t09", ".t12", ".t13", ".t15", ".t25",
-                ".t35", ".t45", ".t55", ".t77"):
+    for suf in T_SUFFIXES:
         if base.endswith(suf):
             return base[: -len(suf)]
     return os.path.splitext(base)[0]
+
+
+@dataclass(frozen=True)
+class RhoStyle:
+    """Frame and label settings distinguishing plotro from plotro2.
+
+    Both ports read the same *.t13 file and draw log10(rho) versus mass;
+    they differ only in the fixed frame, where the time labels sit and
+    the mongo line-weight treatment.
+    """
+    label_mass: float        # mass coordinate (Msun) where the time label goes
+    label_dy: float          # label offset above the curve
+    rotate_labels: bool      # plotro rotates labels by ten times the local slope
+    weight_ramp: bool        # plotro2 ramps each curve 0.2 heavier than the last
+    xtick: float             # major x-axis tick spacing
+    user_dx: float           # user-name offset past the right frame edge
+    user_dy: float           # user-name offset above the top frame edge
+
+
+# plotro.f: wide frame, labels at 0.6 Msun rotated by the local slope
+PLOTRO = RhoStyle(label_mass=0.6, label_dy=0.1, rotate_labels=True,
+                  weight_ramp=False, xtick=0.1, user_dx=0.125, user_dy=1.0)
+# plotro2.f: zoomed frame, horizontal labels at 1.16 Msun, weight ramp
+PLOTRO2 = RhoStyle(label_mass=1.16, label_dy=0.05, rotate_labels=False,
+                   weight_ramp=True, xtick=0.01, user_dx=0.0125, user_dy=0.3)
+
+
+def plot_rho_profiles(name: str, style: RhoStyle, xlim, ylim,
+                      tag: str, out: str | None = None,
+                      show: bool = False) -> int:
+    """Plot log10(density) versus mass for every snapshot of a *.t13 file.
+
+    Shared body of the plotro / plotro2 ports (which differ only through
+    `style`); returns a process exit code.  The frame, label placement and
+    line-weight ramp follow the mongo originals (plot/plotro.f, plotro2.f).
+    """
+    use_backend(show)
+    import getpass
+
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MultipleLocator
+
+    path = resolve_input(name, ".t13")
+    header, fmass, snaps = parse_t13(path)
+    if not snaps:
+        print(f"no density snapshots found in {path}", file=sys.stderr)
+        return 1
+    header = header or {}
+    job = header.get("job", "").strip()
+    # the right-hand label uses the header date field; some runs leave it
+    # blank and carry the date in the version field instead
+    datex = header.get("date", "").strip() or header.get("version", "").strip()
+    print(f" job={job}  date={datex}  jmax={header.get('jmax')}  "
+          f"np={fmass.size}  nt={len(snaps)}")
+
+    x = fmass / SOLMAS
+    npz = x.size
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    weight = 0.0
+    for nt, s in enumerate(snaps, 1):
+        n = min(npz, s.ro.size)          # mass grid covers the first mesh only
+        ro = s.ro[:n]
+        y = np.full(n, np.nan)
+        pos = ro > 0
+        y[pos] = np.log10(ro[pos])
+        if style.weight_ramp:            # mongo setlweight ramp (plotro2.f)
+            weight += 0.2
+        ax.plot(x[:n], y, linewidth=min(weight, 3.0) if style.weight_ramp else 0.6)
+        print(f"  nt={nt}  time={s.time}")
+        # label where the mass coordinate first passes style.label_mass Msun
+        above = np.nonzero(x[:n] > style.label_mass)[0]
+        if above.size == 0:
+            continue
+        j = int(above[0])
+        if j < 2 or j >= n or not np.isfinite(y[j]):
+            continue                     # central difference needs j-2 .. j
+        alfa = (y[j] - y[j - 2]) / (x[j] - x[j - 2])
+        print(f"  j={j}  alfa={alfa}  zavit={10 * alfa}")
+        ax.text(x[j], y[j] + style.label_dy, f"t={s.time * 1e3:.1f}",
+                rotation=10 * alfa if style.rotate_labels else 0,
+                fontsize=7, ha="center")
+
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+    ax.set_xlabel("mass")
+    ax.set_ylabel("ro")
+    ax.set_title(job)
+    ax.grid(True)
+    ax.xaxis.set_major_locator(MultipleLocator(style.xtick))
+    # right-hand label: the run date (mongo rlabel)
+    if datex:
+        ax.text(1.01, 0.5, datex, transform=ax.transAxes, rotation=90,
+                va="center", ha="left", fontsize=9)
+    # user name above the top-right corner, rotated (mongo label at -90 deg)
+    ax.text(xlim[1] + style.user_dx, ylim[1] + style.user_dy,
+            getpass.getuser(), rotation=-90, fontsize=12, clip_on=False)
+    fig.tight_layout()
+
+    save_or_show(fig, out or default_out(model_from_path(path), tag), show)
+    return 0
