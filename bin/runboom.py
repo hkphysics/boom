@@ -23,7 +23,7 @@ After each run it checks the last 50 lines of the t06 log:
   - no "well-end"                                -> stop
 
 It then archives every outputs/<model>.t<NN> file as
-<model>.t<NN>.<stage>.<sub>.bz2 (sub incremented until a free name), the
+<model>.t<NN>.<stage>.<sub>.xz (sub incremented until a free name), the
 same naming scheme the Fortran driver produces.
 
 Options:
@@ -35,7 +35,7 @@ Options:
 from __future__ import annotations
 
 import argparse
-import bz2
+import lzma
 import os
 import re
 import shutil
@@ -76,13 +76,16 @@ def run_program(rootdir: str, model: str, suffix: int, verbose: bool = True) -> 
         stage = 1
         while True:
             file1 = os.path.join(outdir, f"{file}.{suffix}.{stage}")
-            filebz = file1 + ".bz2"
-            if not os.path.exists(filebz):
+            filexz = file1 + ".xz"
+            if not os.path.exists(filexz):
                 break
             stage += 1
         shutil.copyfile(os.path.join(outdir, file), file1)
-        with open(file1, "rb") as fin, bz2.BZ2File(filebz, "wb") as fout:
-            shutil.copyfileobj(fin, fout)
+        try:
+            with open(file1, "rb") as fin, lzma.LZMAFile(filexz, "wb") as fout:
+                shutil.copyfileobj(fin, fout)
+        except (OSError, lzma.LZMAError) as exc:
+            raise RuntimeError(f"Failed to compress {file1}") from exc
         os.remove(file1)
 
 

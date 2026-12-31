@@ -5,7 +5,7 @@ matplotlib figures instead of `mongo`/supermongo directives.
 
 | Original | Python port | Output |
 |---|---|---|
-| `bin/runboom` (Perl, removed) | `bin/runboom.py` | runs `bin/boom` per stage, archives `outputs/<model>.t<NN>.<stage>.<sub>.bz2` |
+| `bin/runboom` (Perl, removed) | `bin/runboom.py` | runs `bin/boom` per stage, archives `outputs/<model>.t<NN>.<stage>.<sub>.xz` |
 | `plot/plframe.srs` | `plframe.py` | snapshot of several variables at one time (`<model>_frame.png`) |
 | `plot/plsnaps.srs` | `plsnaps.py` | time evolution of one variable (`<model>_snaps.png`) |
 | `plot/plotr.srs` | `plotr.py` | log-r mass-shell trajectories + shock/gain radius vs time (`<model>_traj.png`) |

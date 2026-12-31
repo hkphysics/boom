@@ -173,7 +173,7 @@ To run the same with the Python driver runboom.py:
 
 will run test3nr models, which are good for fast tests.  
 This produces the formatted *.t09 output and archives each stage's outputs  
-as outputs/<model>.t<NN>.<stage>.<sub>.bz2.  
+as outputs/<model>.t<NN>.<stage>.<sub>.xz.  
 
 
 For debug (if compiled with -g option)  
