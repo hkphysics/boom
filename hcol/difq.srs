@@ -31,7 +31,7 @@ c     eps=epsdifq
                      endif
       if(ntindif(nutype).eq.0)  then
                     print 901,ntime,nutype
-  901 format(' ntime=',i5,'  nutype=',i1,'  enter difq3')
+  901 format(' ntime=',i6,'  nutype=',i1,'  enter difq3')
                     ntindif(nutype)=ntime
                     endif
 c     make the schifa approximation

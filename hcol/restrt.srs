@@ -54,7 +54,7 @@ c     ------------------------------------------------------------------
 12    continue
 c     file found
       print 914,job,ntime
-914   format('0 profile ',a10 ,i5,5x,'found')
+914   format('0 profile ',a10 ,i6,5x,'found')
 915   format(a10,i6,4x,5hfound,15x)
       write (line,915)  job,ntime
       call  remark(line,nt77)

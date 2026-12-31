@@ -10,7 +10,7 @@
       j=jzone
       print 901,ntime,jzone,keosn(j),kesfail,eossubf
      1,roa(j),rob(j),ta(j),tb(j),ea(j),eb(j)
-901   format(' eos failed at ntime=',i5,'  j=',i4,'  keos=',i1
+901   format(' eos failed at ntime=',i6,'  j=',i4,'  keos=',i1
      1,' kesfail=',i3,' subroutine=',a10
      2,/,'  roa,rob=',1p2e11.3,'  ta,tb=',2e11.3,'  ea,eb=',2e11.3)
 c

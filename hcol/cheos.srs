@@ -18,7 +18,7 @@
       de=deltae/etot0
       etot0=etot0+deltae
       print 901,ntime,j,keos2,ea(j),e,ta(j),t,de
-901   format(' eos modified at ntime=',i5,'  zone=',i4,' to keos=',i1,
+901   format(' eos modified at ntime=',i6,'  zone=',i4,' to keos=',i1,
      1/,'  e-old e-new=',1p2e11.3,' t-old t-new=',1p2e11.3,
      2 '  de/etot0=',1pe10.2)
       ea(j)=e

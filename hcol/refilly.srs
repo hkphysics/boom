@@ -48,9 +48,9 @@ c      prode(j,nutype)=0d0
       print 900,nutype
 900   format(' nutype=',i1,' !!!')
       print 901,ntime,totadnu
-901   format(' ntime=',i5,' total number of neutrino added=',1pe12.4)
+901   format(' ntime=',i6,' total number of neutrino added=',1pe12.4)
       print 902,ntime,totaden
-902   format(' ntime=',i5,' total energy of neutrino added=',1pe12.4)
+902   format(' ntime=',i6,' total energy of neutrino added=',1pe12.4)
 c     ------------------
       return
       end

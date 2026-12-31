@@ -55,7 +55,7 @@ c
       endif
       if(ntindif(nutype).eq.0)  then
          print 901,ntime,nutype
- 901     format(' ntime=',i5,'  nutype=',i1,'  enter difq3')
+ 901     format(' ntime=',i6,'  nutype=',i1,'  enter difq3')
          ntindif(nutype)=ntime
          edd(1,1:ngmax,nutype)=shlish
       endif
@@ -658,7 +658,7 @@ c      print  9070,(ccaptj(ng),j=2,jmax)
       print  9080,(cscatis(j,ng,nutype)/clite,j=2,jmax)
       print  9090,(flum(j,ng,nutype),j=2,jmax)
       print  9095,(edd(j,ng,nutype),j=2,jmax)
- 9010 format(' ntime=',i5,'  ng=',i2,' ndt=',i6
+ 9010 format(' ntime=',i6,'  ng=',i2,' ndt=',i6
      1,'  time=',1pe12.3,'  dtb=',e12.3,'  dtfuse=',e12.3)
  9020 format(' ya     ',1p10e12.3)
  9030 format(' yb     ',1p10e12.3)
