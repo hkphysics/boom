@@ -457,10 +457,9 @@ c     dump file
 !     1,status='unknown',access='sequential',form='unformatted')
                         endif
 c
-c     ntplot - flow lines
+c     ntplot - flow lines: each boom run replaces the file
       open(unit=12,file=diskw(1:l)//namef(1:lng)//'.t12'
-     1,status='unknown'
-     +,position='append')
+     1,status='replace')
 c
 c     ro-snaps
       open(unit=13,file=diskw(1:l)//namef(1:lng)//'.t13'
