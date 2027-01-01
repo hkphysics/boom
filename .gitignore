@@ -13,6 +13,7 @@
 /prefort/prefort
 /plot/plrates
 /eos_files/tableeos
+/hcol/boom
 
 # Local configuration (copy from makeopts/Makefile.opts.* and edit; see README)
 /Makefile.opts
