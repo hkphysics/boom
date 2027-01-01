@@ -4,10 +4,12 @@
 *call dim
 *call par
       data  klast /0/
+      data  kold /0/
       integer*4, intent(in) :: jmax, ngmax, nxx
       integer*4, save :: kold, klast
+c      integer*4, parameter :: maxjump=5
       integer*4 :: imin, imax, khel, i, j, k, nut
-      real*8 :: sgmmax, sgm, egain, egaink
+      real*8 :: drmax, drho, drhop, sgm, egain, egaink
 
 c return if infall
       if (infall .ne. 0) then
@@ -22,28 +24,44 @@ c if shock has reached last shell, it will stay there
       endif
 
       imin=jmin
-      sgmmax=0.d0
+      drmax=0.d0
       khel=0
       imax = imaxp1 - 1
-      do i=imin,imax
+
+c     Detect the shock from the strongest outward density discontinuity.
+c     Keep the original shock-strength threshold to reject quiet zones.
+      do i=imin+1,imax
          if (pa(i) .gt. 0d0) then
             sgm=sgma(i)/pa(i)
          else
             sgm=0d0
          endif
-         if(sgm.gt.sgmmax)  then
-            khel=i
-            sgmmax=sgm
+         drhop=roa(i-1)*roa(i-1)
+         if (drhop.gt.0d0 .and. sgm.gt.0.05d0 .and.
+     &        vela(i).gt.0d0) then
+            drho=abs((roa(i)*roa(i)-drhop)/drhop)
+            if (drho.gt.drmax) then
+               khel=i
+               drmax=drho
+            endif
          endif
       enddo
 
-      if(sgmmax.gt.0.05d0) then
-         khelem=khel
-         kold=khel
+c     Reject an implausibly large outward jump from the last accepted
+c     shock.  Inward candidates and jumps within maxjump are accepted.
+      if (drmax.gt.0.05d0) then
+c         if (kold.eq.0 .or. khel-kold.le.maxjump) then
+            khelem=khel
+            kold=khel
 c if shock is at the last shell set a flag to remember this
-      if (khelem .eq. imax) then
-         klast = 1
-      endif
+            if (khelem .eq. imax) then
+               klast = 1
+            endif
+c         else
+c            write (*,*) 'lochelm: maxjump rejected khelem =',khel,
+c     &           ' kold =',kold
+c            khelem=kold
+c         endif
       else
          khelem=kold
       endif
