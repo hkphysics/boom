@@ -416,8 +416,6 @@ clean:
 #	rm $*.F  ## SB commented out for debug
 # 	echo *.F must be removed here
 
-.IGNORE:
-
 %.o : %.srs
 	$(bin)/prefort n comdecks $*.srs
 	mv $*.f $*.F
