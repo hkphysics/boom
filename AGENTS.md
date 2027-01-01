@@ -1,5 +1,9 @@
 # Project guidelines
 
+## Internal
+- Do not modify the files in prefort or the file eoswesty.srs.  This
+  is third party code that should match upstream.
+
 ## References
 
 - When citing a reference please do a web search to make sure that the
