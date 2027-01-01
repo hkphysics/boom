@@ -98,6 +98,16 @@ The run driver is bin/runboom.py (Python 3). It finds the repository root
 automatically -- the parent directory of bin/, or $BOOM_ROOT, or --rootdir PATH --  
 so no per-user editing is needed.  
 
+### Shell completion
+
+The completion scripts in `completions/` complete the first positional argument
+(model name) from the stage files in `datainp/`.  They honor `--rootdir` and
+`BOOM_ROOT` for locating that directory.
+
+* Bash: `source /path/to/boom/completions/runboom.bash`
+* Zsh: add `/path/to/boom/completions` to `$fpath`, then run `compinit`
+* Fish: `source /path/to/boom/completions/runboom.fish`
+
 NB. bin/runboom.py tees the run output (stdout+stderr) to the file $outdir/$model.t06. 
 Explore *.t06 text for important messages and diagnostics.  
 I add my messages with '**NB**' mark.  

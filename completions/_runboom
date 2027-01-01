@@ -1,0 +1,67 @@
+#compdef runboom.py bin/runboom.py
+
+# Zsh completion for bin/runboom.py.
+#
+# Copy this file to a directory in $fpath, or source it after adding
+# completions/ to $fpath.
+
+_runboom_default_rootdir() {
+    local source_file=${${(%):-%x}:A}
+    echo "${source_file:h:h}"
+}
+
+_runboom_models() {
+    local rootdir=$1
+    local datainp=$rootdir/datainp
+    local -a models=()
+
+    [[ -d $datainp ]] || return 0
+    models=(${(f)"$(find "$datainp" -maxdepth 1 -type f -name '*.[0-9]*' \
+        -printf '%f\n' | sed -E 's/\.[0-9]+$//' | sort -u)"})
+    if [[ ${#models[@]} -gt 0 ]]; then
+        printf '%s\n' "${models[@]}"
+    fi
+}
+
+_runboom() {
+    local cur=${words[CURRENT]}
+    local rootdir=
+    local arg positional=0
+    local model
+    local -a models matches=()
+
+    for ((arg = 2; arg < CURRENT; arg++)); do
+        case ${words[arg]} in
+            --rootdir)
+                ((arg++))
+                rootdir=${words[arg]:-}
+                ;;
+            --rootdir=*)
+                rootdir=${words[arg]#--rootdir=}
+                ;;
+            --maxrun)
+                ((arg++))
+                ;;
+            --maxrun=*)
+                ;;
+            -*)
+                ;;
+            *)
+                ((positional++))
+                ;;
+        esac
+    done
+
+    # Only the first positional argument (the model) is completed here.
+    ((positional == 0)) || return 0
+
+    if [[ -z $rootdir ]]; then
+        rootdir=${BOOM_ROOT:-$(_runboom_default_rootdir)}
+    fi
+
+    models=(${(f)"$(_runboom_models "$rootdir")"})
+    for model in "${models[@]}"; do
+        [[ $model == "$cur"* ]] && matches+=("$model")
+    done
+    compadd -a matches
+}
