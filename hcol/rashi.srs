@@ -391,13 +391,10 @@ c----------------------------------------------------------------
       yl=yetot+ynutot+dlifnu-ynubtot-dlifnub
 
       do   j=2,jmax
-      enutotj = 0d0
-      do  ng=1,ngmax
-      do  nutype=1,numax
-      enutotj=enutotj+yb(j,ng,nutype) * enu(ng) * fnufac(nutype)
-      enddo
-      enddo
-      enutot=enutot+enutotj* (rb(j)**3d0 - rb(j-1)**3d0)
+      enutotj=sum(sum(yb(j,1:ngmax,1:numax)*
+     &             reshape(enu,(/ngmax,1/)),dim=2),dim=1)*
+     &             (rb(j)**3d0-rb(j-1)**3d0)
+      enutot=enutot+enutotj
       enddo
       enutot=enutot*pai43*emev
 

@@ -6,7 +6,7 @@
 *call const
 *call corct
 *call par
-      dimension ams(ngmaxm), p2m(ngmaxm), fi(ngmaxm)
+      real*8, dimension(2:jmax,1:ngmax) :: ams, p2m, fi
 
       if (keynue .eq. 0) then
          return
@@ -48,17 +48,20 @@ c errors).  -joe 19980803
          edd(jmax,1:ngmax,nut)=
      +        min(edd(jmax-1,1:ngmax,nut),1d0)
          fxi(1:jequil,1:ngmax,nut)=0d0	
+         ams(2:jmax,1:ngmax)=0.5d0*
+     &                       (edd(1:jmax-1,1:ngmax,nut)+
+     &                        edd(2:jmax,1:ngmax,nut))
+         p2m(2:jmax,1:ngmax)=0.5d0*(3.0d0*ams(2:jmax,1:ngmax)-1d0)
+         fi(2:jmax,1:ngmax)=yb(2:jmax,1:ngmax,nut)*
+     &        reshape(enu,(/1,ngmax/))
+         fip2m(2:jmax,nut)=
+     &        sum(fi(2:jmax,1:ngmax)*p2m(2:jmax,1:ngmax),dim=2)*emev
+         pneut(2:jmax,nut)=
+     &        sum(fi(2:jmax,1:ngmax)*ams(2:jmax,1:ngmax),dim=2)*emev
+         flumn(2:jmax,nutype)=sum(flum(2:jmax,1:ngmax,nutype),dim=2)
          do j=2,jmax
-            ams(1:ngmax)=
-     +           0.5d0*(edd(j-1,1:ngmax,nut)+
-     +           edd(j,1:ngmax,nut))
-            p2m(1:ngmax)=0.5d0*(3.0d0*ams(1:ngmax)-1d0)
-            fi(1:ngmax)=yb(j,1:ngmax,nut)*enu(1:ngmax)
-            fip2m(j,nut)=sum(fi(1:ngmax)*p2m(1:ngmax))*emev
-            pneut(j,nut)=sum(fi(1:ngmax)*ams(1:ngmax))*emev
-            flumn(j,nutype)=sum(flum(j,1:ngmax,nutype))
-            flume(j,nutype)=sum(flum(j,1:ngmax,nutype) *
-     &           enu(1:ngmax))*emev
+            flume(j,nutype)=
+     &           sum(flum(j,1:ngmax,nutype)*enu(1:ngmax))*emev
          enddo
       enddo   !  numax
 c     

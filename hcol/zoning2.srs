@@ -22,16 +22,14 @@ c     nout zones from massin to mass2 at r2 geometrically spaced
       dmp(1) =0d0
 c
       dm1=massin/(nin-1)
+      dmkn(2:nin)=dm1
       do  j=2,nin
-      dmkn(j)=dm1
       mnew(j)=mnew(j-1)+dmkn(j)
       enddo
 c
 c     now find r1(massin)
 c
-      do   jold=1,jmaxold
-      rold(jold)=rold(jold)**3
-      enddo
+      rold(1:jmaxold)=rold(1:jmaxold)**3
 c
 c
       dma    =0d0
@@ -51,9 +49,7 @@ c
       ronew(jnew)=(mnew(jnew)-mnew(inew))/(rnew(jnew)-rnew(inew))/pai43
 c
       enddo
-      do  j=2,nin
-      rnew(j)=rnew(j)**shlish
-      enddo
+      rnew(2:nin)=rnew(2:nin)**shlish
       drlast=rnew(nin)-rnew(nin-1)
       router=rold(jmaxold)**shlish-rnew(nin)
       n=nout
@@ -66,9 +62,7 @@ c
       drk=az*q**(j-nin)
       rnew(j)=rnew(j-1)+drk
       enddo
-      do  j=2,jmaxnew
-      rnew(j)=rnew(j)**3
-      enddo
+      rnew(2:jmaxnew)=rnew(2:jmaxnew)**3
 c
       do  jnew=nin+1,jmaxnew
       inew=jnew-1
@@ -87,18 +81,12 @@ c
       enddo
 c
 c
-      do   j=2,jmaxold
-      rold(j)=rold(j)**shlish
-      enddo
+      rold(2:jmaxold)=rold(2:jmaxold)**shlish
 c
-      do   j=2,jmaxnew
-      rnew(j)=rnew(j)**shlish
-      dmkn(j)=mnew(j)-mnew(j-1)
-      enddo
+      rnew(2:jmaxnew)=rnew(2:jmaxnew)**shlish
+      dmkn(2:jmaxnew)=mnew(2:jmaxnew)-mnew(1:jmaxnew-1)
 c
-      do   j=2,jmaxnew-1
-      dmp(j)=0.5d0*(dmkn(j)+dmkn(j+1))
-      enddo
+      dmp(2:jmaxnew-1)=0.5d0*(dmkn(3:jmaxnew)+dmkn(2:jmaxnew-1))
       dmp(jmaxnew)=0.5d0*dmkn(jmaxnew)
 c
       print *,' j      rold   roold    dmkold    mold'

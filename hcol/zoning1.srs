@@ -21,11 +21,11 @@ c
       call  newton (q,zanav)
       print *,' zoning1 ',ntime,'  q=',q
       do   j=2,jmaxnew
-      dmk(jmaxnew-j+2)=az*q**(j-1)
+      dmk(j)=az*q**(jmaxnew-j+1)
       enddo
       jmx=jmaxnew-1
+      dmp(2:jmx)=0.5d0*(dmk(3:jmaxnew)+dmk(2:jmaxnew-1))
       do   j=2,jmx
-      dmp(j)=0.5d0*(dmk(j)+dmk(j+1))
       fmass(j)=fmass(j-1)+dmk(j)
       enddo
       dmp(jmaxnew)=0.5d0*dmk(jmaxold)

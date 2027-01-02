@@ -41,14 +41,12 @@ cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
      & +q2(1:ngmax)*diverge)
       b(1)=1.0+divmdt+2.0*ff(1)/(denu(1)+denu(2))
       c(1)=-2d0*ff(2)/(denu(1)+denu(2))
-      do 60 ng=2,mgmax
-      ngm=ng-1
-      ngp=ng+1
-      a(ng)=+ff(ngm)/(denu(ngm)+denu(ng))
-      b(ng)=1.0+divmdt+ff(ng)*(denu(ngm)/(denu(ngm)+denu(ng))
-     1                        -denu(ngp)/(denu(ng)+denu(ngp)))/denu(ng)
-      c(ng)=-ff(ngp)/(denu(ng)+denu(ngp))
-   60 continue
+      a(2:mgmax)=ff(1:mgmax-1)/(denu(1:mgmax-1)+denu(2:mgmax))
+      b(2:mgmax)=1.0+divmdt+ff(2:mgmax)*
+     &          (denu(1:mgmax-1)/(denu(1:mgmax-1)+denu(2:mgmax))
+     &          -denu(2:mgmax)/(denu(2:mgmax)+denu(3:ngmax)))
+      b(2:mgmax)=b(2:mgmax)/denu(2:mgmax)
+      c(2:mgmax)=-ff(3:ngmax)/(denu(2:mgmax)+denu(3:ngmax))
       a(ngmax)=+ff(mgmax)/(denu(mgmax)+denu(ngmax))
       b(ngmax)=1.0+divmdt
      1     +ff(ngmax)*denu(mgmax)/denu(ngmax)/(denu(mgmax)+denu(ngmax))
