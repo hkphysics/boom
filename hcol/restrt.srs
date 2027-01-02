@@ -58,8 +58,9 @@ c     file found
 915   format(a10,i6,4x,5hfound,15x)
       write (line,915)  job,ntime
       call  remark(line,nt77)
-      do 13 i=1,40
-13    line(i:i)='.'
+      do i=1,40
+      line(i:i)='.'
+      enddo
       call  remark(line,nt77)
       go to 22
 15    continue

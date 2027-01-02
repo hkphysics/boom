@@ -7,7 +7,7 @@
 *call par
       integer*4, intent(inout) :: jmax
       integer*4, intent(in) :: ngmax
-      integer*4 :: i,j,k,ng
+      integer*4 :: i,j,k,ng,nut
 
       real*8 :: egrava, egravb, degravdt
       real*8 :: etrma, etrmb, detrmdt
@@ -17,7 +17,7 @@
       real*8 :: denudt, diflume, dwork, pjk, rm, dvel
 
       real*8 :: workj,dtm
-      real*8 :: lum,nut
+      real*8 :: lum
 
       if (nprntbal .eq. 0 .or. mod(ntime,nprntbal) .ne. 0) then
          return

@@ -2067,40 +2067,44 @@ c***********************************************************************
       parameter (nsize = 4)
       dimension a(nsize,nsize),bb(nsize),x(nsize)
       dimension xl(nsize,nsize),u(nsize,nsize),y(nsize)
-      do 10 m=1,n
-10    xl(m,m)=1.
-        do 100 k=1,n
-        do 40 j=k,n
-        u(k,j)=a(k,j)
-        if(k.eq.1)go to 40
-        do 310 m=1,k-1
-310      u(k,j)=u(k,j)-xl(k,m)*u(m,j)
-40    continue
-41      if(k.eq.n)go to 100
-        do 50 i=k+1,n
-        xl(i,k)=a(i,k)
-        if(k.eq.1) go to 50
-        do 45 m=1,k-1
-45      xl(i,k)=xl(i,k)-xl(i,m)*u(m,k)
-      if(u(k,k) .eq. 0.) then
+      do m=1,n
+      xl(m,m)=1.
+      enddo
+        do kk=1,n
+        do j=kk,n
+        u(kk,j)=a(kk,j)
+        do m=1,kk-1
+        u(kk,j)=u(kk,j)-xl(kk,m)*u(m,j)
+        enddo
+        enddo
+        if(kk.ne.n) then
+        do i=kk+1,n
+        xl(i,kk)=a(i,kk)
+        do m=1,kk-1
+        xl(i,kk)=xl(i,kk)-xl(i,m)*u(m,kk)
+        enddo
+      if(u(kk,kk) .eq. 0.) then
       fmbad = .true.
       return
       endif
-50      xl(i,k)=xl(i,k)/u(k,k)
-100     continue
-      do 200 i=1,n
+      xl(i,kk)=xl(i,kk)/u(kk,kk)
+        enddo
+        endif
+      enddo
+      do i=1,n
       y(i)=bb(i)
-      if(i.eq.1) go to 200
-      do 150 k=1,i-1
-150   y(i)=y(i)-xl(i,k)*y(k)
-200   continue
-      do 300 ii=1,n
+      do k=1,i-1
+      y(i)=y(i)-xl(i,k)*y(k)
+      enddo
+      enddo
+      do ii=1,n
       i=n+1-ii
       x(i)=y(i)
-      if(i.eq.n)go to 300
-      do 250 k=i+1,n
-250   x(i)=x(i)-u(i,k)*x(k)
-300   x(i)=x(i)/u(i,i)
+      do k=i+1,n
+      x(i)=x(i)-u(i,k)*x(k)
+      enddo
+      x(i)=x(i)/u(i,i)
+      enddo
       return
       end
 c***********************************************************************

@@ -10,13 +10,13 @@ c **************************************************
 *call implic
 *call dim
       dimension gam(jmaxm), a(nx), b(nx), c(nx), r(nx), u(nx)
-      if (b(1) .eq. 0) pause
+      if (b(1) .eq. 0) stop 'Singular matrix in tridig1'
       bet=b(1)
       u(1)=r(1)/bet
       do j=2,nx
          gam(j)=c(j-1)/bet
          bet=b(j)-a(j)*gam(j)
-         if (bet.eq.0) pause
+         if (bet.eq.0) stop 'Singular matrix in tridig1'
          u(j)=(r(j)-a(j)*u(j-1))/bet
       enddo
 

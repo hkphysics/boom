@@ -173,8 +173,7 @@ c     or kchkdif
      1,7x,'s',7x,'gama',5x,'fmass',4x,'  xn    xp    xa    xh'
      2,2x,'    pe    pb    pk    keos')
 30    continue
-      do 80  jo=1,jomax
-80    rold(jo)=rold(jo)**3
+      rold(1:jomax) = rold(1:jomax)**3
       joaa=1
       jobb=2
       dma=0d0
